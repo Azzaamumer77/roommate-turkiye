@@ -1,7 +1,11 @@
 <?php
 
 use App\Domains\Identity\StaffRole;
+use App\Domains\Listing\ListingPresenter;
+use App\Domains\Listing\Models\Listing;
+use App\Domains\Reference\ImportReferenceData;
 use App\Models\User;
+use Database\Seeders\SampleDataSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -17,4 +21,24 @@ function user(array $attributes = []): User
 function staff(StaffRole $role): User
 {
     return user()->assignRole($role->value);
+}
+
+/** Real reference data plus the labelled sample homes. */
+function seedSamples(): void
+{
+    app(ImportReferenceData::class)->run();
+    app()->call([new SampleDataSeeder, 'run']);
+}
+
+function sampleListing(string $type, string $district): Listing
+{
+    return Listing::query()
+        ->whereHas('type', fn ($q) => $q->where('code', $type))
+        ->whereHas('property.district', fn ($q) => $q->where('name', $district))
+        ->firstOrFail();
+}
+
+function listingUrl(Listing $listing, string $prefix = ''): string
+{
+    return $prefix.'/ilan/'.app(ListingPresenter::class)->slug($listing);
 }

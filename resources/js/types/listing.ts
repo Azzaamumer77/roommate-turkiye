@@ -7,9 +7,11 @@ export type Distribution = {
 export type Listing = {
     id: number;
     slug: string;
+    title: string;
     category: string;
-    publisher_type: string;
+    publisher_type: string | null;
     province: string;
+    province_id: number;
     district: string;
     neighborhood: string;
     lat: number;
@@ -26,17 +28,21 @@ export type Listing = {
     min_months: number;
     match: number | null;
     match_factors: Record<string, number>;
-    universities: string[];
-    languages: string[];
-    amenities: string[];
-    rules: string[];
+    images: string[];
+    is_sample: boolean;
+};
+
+/** A card plus what only the listing's own page needs. */
+export type ListingDetail = Listing & {
     description: string;
     description_lang: string;
-    images: string[];
+    amenities: string[];
+    rules: string[];
     household: {
         total: number;
         gender_split: { male: number; female: number } | null;
         universities: Distribution;
         nationalities: Distribution;
+        languages: Distribution;
     };
 };

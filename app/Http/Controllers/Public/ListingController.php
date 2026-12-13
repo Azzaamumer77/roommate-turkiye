@@ -2,34 +2,63 @@
 
 namespace App\Http\Controllers\Public;
 
-use App\Domains\Preview\PreviewCatalog;
+use App\Domains\Analytics\EventName;
+use App\Domains\Analytics\EventRecorder;
+use App\Domains\Listing\ListingPresenter;
+use App\Domains\Listing\Models\Listing;
+use App\Domains\Listing\Models\ListingReport;
 use App\Http\Controllers\Controller;
 use App\Support\Locales;
 use App\Support\Seo;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class ListingController extends Controller
 {
-    public function show(string $slug, PreviewCatalog $catalog): Response|RedirectResponse
+    public function show(Request $request, string $slug, ListingPresenter $presenter, EventRecorder $events): Response|RedirectResponse
     {
         abort_unless(preg_match('/-(\d{1,9})$/', $slug, $matches) === 1, 404);
-        $listing = $catalog->find((int) $matches[1]);
-        abort_if($listing === null, 404);
+        $listing = Listing::with(ListingPresenter::RELATIONS)->findOrFail((int) $matches[1]);
 
-        $path = '/ilan/'.$listing['slug'];
+        // The publisher and staff may preview a listing that is not public.
+        $visible = $listing->isVisible();
+        abort_unless($visible || ($request->user() !== null && Gate::allows('view', $listing)), 404);
 
-        if ($slug !== $listing['slug']) {
+        $canonical = $presenter->slug($listing);
+        $path = '/ilan/'.$canonical;
+
+        if ($slug !== $canonical) {
             return redirect(Locales::path($path, app()->getLocale()), 301);
         }
 
-        $title = __('ui')['category.'.$listing['category']].' · '.$listing['neighborhood'].', '.$listing['district'];
-        $price = number_format($listing['rent'], 0, ',', '.').' TL';
+        if ($visible) {
+            $events->record(EventName::ListingViewed, $listing->id);
+        }
 
-        return Inertia::render('public/listing', [
-            'listing' => $listing,
-            'universities' => PreviewCatalog::UNIVERSITIES,
-        ])->withViewData('seo', Seo::page($path, $title.' · '.$price, $listing['description'], $listing['images'][0]));
+        $data = $presenter->detail($listing);
+        $title = __('ui')['category.'.$data['category']].' · '.$data['neighborhood'].', '.$data['district'];
+        $price = number_format((float) $listing->rent, 0, ',', '.').' TL';
+
+        return Inertia::render('public/listing', ['listing' => $data, 'isPublic' => $visible])
+            ->withViewData('seo', Seo::page($path, $title.' · '.$price, $data['description'], $data['images'][0]));
+    }
+
+    public function report(Request $request, Listing $listing): RedirectResponse
+    {
+        abort_unless($listing->isVisible(), 404);
+
+        $listing->reports()->create([
+            ...$request->validate([
+                'reason' => ['required', Rule::in(ListingReport::REASONS)],
+                'details' => ['nullable', 'string', 'max:1000'],
+            ]),
+            'reporter_id' => $request->user()?->id,
+        ]);
+
+        return back();
     }
 }

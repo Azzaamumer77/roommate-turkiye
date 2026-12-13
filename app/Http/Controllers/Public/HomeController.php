@@ -2,7 +2,10 @@
 
 namespace App\Http\Controllers\Public;
 
-use App\Domains\Preview\PreviewCatalog;
+use App\Domains\Listing\ListingPresenter;
+use App\Domains\Listing\ListingSearch;
+use App\Domains\Listing\Models\Listing;
+use App\Domains\Reference\Catalog;
 use App\Http\Controllers\Controller;
 use App\Support\Seo;
 use Inertia\Inertia;
@@ -10,15 +13,13 @@ use Inertia\Response;
 
 class HomeController extends Controller
 {
-    public function __invoke(PreviewCatalog $catalog): Response
+    public function __invoke(ListingSearch $search, ListingPresenter $presenter, Catalog $catalog): Response
     {
-        $listings = $catalog->all();
-
         return Inertia::render('public/home', [
-            'featured' => array_slice(array_reverse($listings), -6),
-            'universities' => PreviewCatalog::UNIVERSITIES,
-            'provinces' => array_values(array_unique(array_column($listings, 'province'))),
-            'categories' => PreviewCatalog::CATEGORIES,
+            'featured' => array_map(fn (Listing $l) => $presenter->card($l), array_slice($search->paginate([])->items(), 0, 6)),
+            'universities' => $catalog->universities(),
+            'provinces' => $catalog->provinces(),
+            'categories' => $catalog->categories(),
         ])->withViewData('seo', Seo::page('/', __('ui')['brand.tagline'], __('ui')['home.subtitle']));
     }
 }

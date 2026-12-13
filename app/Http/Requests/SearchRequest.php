@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests;
 
-use App\Domains\Preview\PreviewCatalog;
+use App\Domains\Reference\Models\ListingType;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
@@ -24,24 +24,23 @@ class SearchRequest extends FormRequest
     public function rules(): array
     {
         $money = ['integer', 'min:0', 'max:10000000'];
-        $text = ['string', 'max:100'];
+        $id = ['integer', 'min:1'];
 
         return [
-            'province' => $text,
-            'district' => $text,
-            'neighborhood' => $text,
-            'category' => [Rule::in(PreviewCatalog::CATEGORIES)],
+            'province' => $id,
+            'district' => $id,
+            'neighborhood' => $id,
+            'university' => $id,
+            'category' => [Rule::in(ListingType::query()->active()->pluck('code'))],
             'gender' => [Rule::in(['male', 'female', 'mixed'])],
-            'university' => ['string', Rule::in(array_keys(PreviewCatalog::UNIVERSITIES))],
             'rent_min' => $money,
             'rent_max' => $money,
             'deposit_max' => $money,
             'commission_max' => $money,
-            'match_min' => ['integer', 'between:0,100'],
             'available_by' => ['date_format:Y-m-d'],
             'bills_included' => ['boolean'],
             'furnished' => ['boolean'],
-            'sort' => [Rule::in(['newest', 'price_asc', 'price_desc', 'match'])],
+            'sort' => [Rule::in(['newest', 'price_asc', 'price_desc'])],
             'view' => [Rule::in(['list', 'map'])],
         ];
     }

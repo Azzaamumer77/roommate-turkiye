@@ -12,8 +12,15 @@ import {
     DialogTrigger,
 } from '@/components/ui/dialog';
 import { useT } from '@/lib/i18n';
+import { track } from '@/lib/track';
 
-export function ContactDialog({ className }: { className?: string }) {
+export function ContactDialog({
+    className,
+    listingId,
+}: {
+    className?: string;
+    listingId: number;
+}) {
     const t = useT();
     const { auth } = usePage().props;
     const [sent, setSent] = useState(false);
@@ -21,7 +28,11 @@ export function ContactDialog({ className }: { className?: string }) {
     return (
         <Dialog onOpenChange={() => setSent(false)}>
             <DialogTrigger asChild>
-                <Button size="lg" className={className}>
+                <Button
+                    size="lg"
+                    className={className}
+                    onClick={() => track('contact_clicked', listingId)}
+                >
                     <MessageCircle aria-hidden />
                     {t('contact.button')}
                 </Button>

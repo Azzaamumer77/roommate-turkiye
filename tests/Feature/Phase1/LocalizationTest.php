@@ -5,9 +5,10 @@ use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Support\Facades\Notification;
 
 it('serves public pages in each language with the right direction', function (string $locale, string $dir) {
+    seedSamples();
     $prefix = $locale === 'tr' ? '' : "/$locale";
 
-    foreach (['/', '/ilanlar', '/kaydedilenler', '/ilan/x-1'] as $path) {
+    foreach (['/', '/ilanlar', '/kaydedilenler', listingUrl(sampleListing('bed_space', 'Bornova'))] as $path) {
         $response = $this->followingRedirects()->get(rtrim($prefix.$path, '/') ?: '/');
 
         $response->assertOk()->assertSee('<html lang="'.$locale.'" dir="'.$dir.'"', false);

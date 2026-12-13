@@ -1,7 +1,9 @@
-import { Head, router } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import { LayoutGrid, Map, SlidersHorizontal } from 'lucide-react';
 import { useState } from 'react';
 import { ListingGrid } from '@/components/rm/listing-card';
+import { LocationSelect } from '@/components/rm/location-select';
+import type { Option } from '@/components/rm/location-select';
 import { MapPreview } from '@/components/rm/map-preview';
 import {
     Container,
@@ -16,37 +18,37 @@ import { usePublicPath, useT } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import type { Listing } from '@/types/listing';
 
-type Location = { province: string; district: string; neighborhood: string };
-
 type Props = {
     listings: Listing[];
+    total: number;
+    pages: { previous: string | null; next: string | null };
     filters: Record<string, string>;
     options: {
         categories: string[];
-        universities: Record<string, string>;
-        locations: Location[];
+        provinces: Option[];
+        universities: Option[];
     };
 };
 
-const unique = (values: string[]) =>
-    [...new Set(values)].sort((a, b) => a.localeCompare(b, 'tr'));
+const sorts = ['newest', 'price_asc', 'price_desc'];
 
-const sorts = ['newest', 'price_asc', 'price_desc', 'match'];
-
-export default function Search({ listings, filters, options }: Props) {
+export default function Search({
+    listings,
+    total,
+    pages,
+    filters,
+    options,
+}: Props) {
     const t = useT();
     const path = usePublicPath();
     const [open, setOpen] = useState(false);
-    const [province, setProvince] = useState(filters.province ?? '');
-    const [district, setDistrict] = useState(filters.district ?? '');
+    const fromFilters = () => ({
+        province: String(filters.province ?? ''),
+        district: String(filters.district ?? ''),
+        neighborhood: String(filters.neighborhood ?? ''),
+    });
+    const [location, setLocation] = useState(fromFilters);
     const view = filters.view === 'map' ? 'map' : 'list';
-
-    const inProvince = options.locations.filter(
-        (l) => !province || l.province === province,
-    );
-    const inDistrict = inProvince.filter(
-        (l) => !district || l.district === district,
-    );
 
     const visit = (next: Record<string, string>) =>
         router.get(
@@ -115,44 +117,11 @@ export default function Search({ listings, filters, options }: Props) {
                         onSubmit={submit}
                         className="grid gap-4"
                     >
-                        <Field label={t('filter.province')}>
-                            <Select
-                                name="province"
-                                value={province}
-                                onChange={(e) => {
-                                    setProvince(e.target.value);
-                                    setDistrict('');
-                                }}
-                            >
-                                <option value="">{t('filter.any')}</option>
-                                {unique(
-                                    options.locations.map((l) => l.province),
-                                ).map((v) => (
-                                    <option key={v}>{v}</option>
-                                ))}
-                            </Select>
-                        </Field>
-                        <Field label={t('filter.district')}>
-                            <Select
-                                name="district"
-                                value={district}
-                                onChange={(e) => setDistrict(e.target.value)}
-                            >
-                                <option value="">{t('filter.any')}</option>
-                                {unique(inProvince.map((l) => l.district)).map(
-                                    (v) => (
-                                        <option key={v}>{v}</option>
-                                    ),
-                                )}
-                            </Select>
-                        </Field>
-                        {choice(
-                            'neighborhood',
-                            'filter.neighborhood',
-                            unique(inDistrict.map((l) => l.neighborhood)).map(
-                                (v) => [v, v],
-                            ),
-                        )}
+                        <LocationSelect
+                            provinces={options.provinces}
+                            value={location}
+                            onChange={setLocation}
+                        />
                         {choice(
                             'category',
                             'filter.category',
@@ -164,7 +133,10 @@ export default function Search({ listings, filters, options }: Props) {
                         {choice(
                             'university',
                             'filter.university',
-                            Object.entries(options.universities),
+                            options.universities.map((u) => [
+                                String(u.id),
+                                u.name,
+                            ]),
                         )}
                         {choice(
                             'gender',
@@ -180,7 +152,6 @@ export default function Search({ listings, filters, options }: Props) {
                         </div>
                         {numberField('deposit_max', 'filter.deposit_max')}
                         {numberField('commission_max', 'filter.commission_max')}
-                        {numberField('match_min', 'filter.match_min', 100)}
                         <Field label={t('filter.available_by')}>
                             <Input
                                 type="date"
@@ -208,8 +179,11 @@ export default function Search({ listings, filters, options }: Props) {
                             type="button"
                             variant="ghost"
                             onClick={() => {
-                                setProvince('');
-                                setDistrict('');
+                                setLocation({
+                                    province: '',
+                                    district: '',
+                                    neighborhood: '',
+                                });
                                 visit({});
                             }}
                         >
@@ -221,7 +195,7 @@ export default function Search({ listings, filters, options }: Props) {
                 <div className="grid min-w-0 content-start gap-4">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                         <h1 className="text-xl font-bold" data-test="results">
-                            {t('search.results', { count: listings.length })}
+                            {t('search.results', { count: total })}
                         </h1>
                         <div className="flex flex-wrap items-center gap-2">
                             <Select
@@ -271,6 +245,22 @@ export default function Search({ listings, filters, options }: Props) {
                             className="lg:grid-cols-2 xl:grid-cols-3"
                         />
                     )}
+                    <div className="flex gap-2">
+                        {pages.previous && (
+                            <Button variant="outline" asChild>
+                                <Link href={pages.previous}>
+                                    {t('publish.back')}
+                                </Link>
+                            </Button>
+                        )}
+                        {pages.next && (
+                            <Button variant="outline" asChild>
+                                <Link href={pages.next}>
+                                    {t('publish.next')}
+                                </Link>
+                            </Button>
+                        )}
+                    </div>
                 </div>
             </Container>
         </>

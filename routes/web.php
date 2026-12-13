@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Account\AccountController;
+use App\Http\Controllers\Public\EventController;
 use App\Http\Controllers\Public\HomeController;
 use App\Http\Controllers\Public\ListingController;
 use App\Http\Controllers\Public\LocaleController;
@@ -41,3 +42,7 @@ Route::middleware('throttle:120,1')->controller(LocationController::class)->pref
     Route::get('districts', 'districts')->name('districts');
     Route::get('neighborhoods', 'neighborhoods')->name('neighborhoods');
 });
+
+Route::get('listing-cards', [SavedController::class, 'cards'])->middleware('throttle:60,1')->name('listings.cards');
+Route::post('events', EventController::class)->middleware('throttle:60,1')->name('events');
+Route::post('listings/{listing}/report', [ListingController::class, 'report'])->middleware('throttle:5,10')->name('listings.report');

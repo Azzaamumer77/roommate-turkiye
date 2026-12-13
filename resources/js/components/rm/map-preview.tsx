@@ -26,7 +26,7 @@ export function MapPreview({ listings }: { listings: Listing[] }) {
 
                   return {
                       key: province,
-                      href: `${path('/ilanlar')}?view=map&province=${encodeURIComponent(province)}`,
+                      href: `${path('/ilanlar')}?view=map&province=${inside[0].province_id}`,
                       label: `${province} · ${inside.length}`,
                       title: province,
                       lat: average(inside.map((l) => l.lat)),

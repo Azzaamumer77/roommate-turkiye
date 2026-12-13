@@ -12,9 +12,16 @@ import {
     DialogTrigger,
 } from '@/components/ui/dialog';
 import { useT } from '@/lib/i18n';
+import { track } from '@/lib/track';
 
-// Button clicks are not proof of a share. Event tracking arrives in Phase 2.
-export function ShareDialog({ title }: { title: string }) {
+// A button click is recorded as a click: it is not proof that anything was shared.
+export function ShareDialog({
+    title,
+    listingId,
+}: {
+    title: string;
+    listingId: number;
+}) {
     const t = useT();
     const [url, setUrl] = useState('');
     const [qr, setQr] = useState('');
@@ -28,9 +35,13 @@ export function ShareDialog({ title }: { title: string }) {
         ['X', `https://twitter.com/intent/tweet?url=${link}&text=${text}`],
     ];
 
+    const clicked = (channel: string) =>
+        track('share_clicked', listingId, channel);
+
     const copy = async (message: string) => {
         try {
             await navigator.clipboard.writeText(url);
+            track('link_copied', listingId);
             toast.success(message);
         } catch {
             toast.error(t('share.copy_failed'));
@@ -64,6 +75,7 @@ export function ShareDialog({ title }: { title: string }) {
                                 href={href}
                                 target="_blank"
                                 rel="noopener noreferrer"
+                                onClick={() => clicked(name.toLowerCase())}
                             >
                                 {name}
                             </a>
@@ -72,12 +84,18 @@ export function ShareDialog({ title }: { title: string }) {
                     {/* Instagram has no web share link, so copy for pasting. */}
                     <Button
                         variant="outline"
-                        onClick={() => void copy(t('share.instagram_copied'))}
+                        onClick={() => {
+                            clicked('instagram');
+                            void copy(t('share.instagram_copied'));
+                        }}
                     >
                         Instagram
                     </Button>
                     <Button variant="outline" asChild>
-                        <a href={`mailto:?subject=${text}&body=${link}`}>
+                        <a
+                            href={`mailto:?subject=${text}&body=${link}`}
+                            onClick={() => clicked('email')}
+                        >
                             <Mail aria-hidden />
                             {t('share.email')}
                         </a>
@@ -88,12 +106,13 @@ export function ShareDialog({ title }: { title: string }) {
                     </Button>
                     <Button
                         variant="secondary"
-                        onClick={() =>
+                        onClick={() => {
+                            clicked('qr');
                             void QRCode.toDataURL(url, {
                                 width: 220,
                                 margin: 1,
-                            }).then(setQr)
-                        }
+                            }).then(setQr);
+                        }}
                     >
                         <QrCode aria-hidden />
                         {t('share.qr')}
@@ -103,11 +122,12 @@ export function ShareDialog({ title }: { title: string }) {
                             <Button
                                 variant="secondary"
                                 className="col-span-2"
-                                onClick={() =>
+                                onClick={() => {
+                                    clicked('native');
                                     void navigator
                                         .share({ title, url })
-                                        .catch(() => undefined)
-                                }
+                                        .catch(() => undefined);
+                                }}
                             >
                                 {t('share.device')}
                             </Button>

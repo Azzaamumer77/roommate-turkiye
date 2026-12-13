@@ -7,15 +7,22 @@ import {
     Sparkles,
 } from 'lucide-react';
 import { ListingGrid } from '@/components/rm/listing-card';
-import { Container, Field, Panel, Select } from '@/components/rm/ui';
+import {
+    Container,
+    EmptyState,
+    Field,
+    Panel,
+    Select,
+} from '@/components/rm/ui';
 import { Button } from '@/components/ui/button';
 import { usePublicPath, useT } from '@/lib/i18n';
 import type { Listing } from '@/types/listing';
+import type { Option } from '@/components/rm/location-select';
 
 type Props = {
     featured: Listing[];
-    universities: Record<string, string>;
-    provinces: string[];
+    universities: Option[];
+    provinces: Option[];
     categories: string[];
 };
 
@@ -66,7 +73,9 @@ export default function Home({
                                 <Select name="province">
                                     {any}
                                     {provinces.map((p) => (
-                                        <option key={p}>{p}</option>
+                                        <option key={p.id} value={p.id}>
+                                            {p.name}
+                                        </option>
                                     ))}
                                 </Select>
                             </Field>
@@ -83,13 +92,11 @@ export default function Home({
                             <Field label={t('filter.university')}>
                                 <Select name="university">
                                     {any}
-                                    {Object.entries(universities).map(
-                                        ([key, name]) => (
-                                            <option key={key} value={key}>
-                                                {name}
-                                            </option>
-                                        ),
-                                    )}
+                                    {universities.map((u) => (
+                                        <option key={u.id} value={u.id}>
+                                            {u.name}
+                                        </option>
+                                    ))}
                                 </Select>
                             </Field>
                             <Button type="submit" size="lg">
@@ -128,7 +135,11 @@ export default function Home({
                             {t('home.view_all')}
                         </Link>
                     </div>
-                    <ListingGrid listings={featured} />
+                    {featured.length ? (
+                        <ListingGrid listings={featured} />
+                    ) : (
+                        <EmptyState title={t('search.empty')} />
+                    )}
                 </section>
 
                 <section className="grid gap-4 md:grid-cols-3">

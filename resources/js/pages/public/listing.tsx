@@ -6,13 +6,14 @@ import { FavoriteButton, MatchBadge } from '@/components/rm/listing-card';
 import { ShareDialog } from '@/components/rm/share-dialog';
 import { Bars, Chip, Container, Panel } from '@/components/rm/ui';
 import { Button } from '@/components/ui/button';
+import { ReportDialog } from '@/components/rm/report-dialog';
 import { recordRecent } from '@/hooks/use-saved';
 import { useFormat } from '@/lib/format';
 import { usePublicPath, useT } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
-import type { Distribution, Listing } from '@/types/listing';
+import type { Distribution, ListingDetail } from '@/types/listing';
 
-type Props = { listing: Listing; universities: Record<string, string> };
+type Props = { listing: ListingDetail; isPublic: boolean };
 
 const nearby = [
     ['universities', 'üniversite'],
@@ -21,7 +22,7 @@ const nearby = [
     ['hospitals', 'hastane'],
 ];
 
-export default function ListingPage({ listing, universities }: Props) {
+export default function ListingPage({ listing, isPublic }: Props) {
     const t = useT();
     const format = useFormat();
     const path = usePublicPath();
@@ -33,11 +34,7 @@ export default function ListingPage({ listing, universities }: Props) {
 
     const point = `${listing.lat},${listing.lng}`;
 
-    const distribution = (
-        heading: string,
-        data: Distribution,
-        label: (key: string) => string,
-    ) => (
+    const distribution = (heading: string, data: Distribution) => (
         <div className="grid content-start gap-3">
             <h3 className="font-semibold">{t(heading)}</h3>
             {data ? (
@@ -46,7 +43,7 @@ export default function ListingPage({ listing, universities }: Props) {
                         format={(count) => t('household.residents', { count })}
                         rows={[
                             ...data.groups.map((g) => ({
-                                label: label(g.key),
+                                label: g.key,
                                 value: g.count,
                             })),
                             ...(data.other
@@ -94,20 +91,25 @@ export default function ListingPage({ listing, universities }: Props) {
         ],
         ['filter.furnished', t(listing.furnished ? 'common.yes' : 'common.no')],
         ['filter.gender', t(`gender.${listing.gender}`)],
-        ['listing.publisher', t(`publisher.${listing.publisher_type}`)],
+        [
+            'listing.publisher',
+            listing.publisher_type
+                ? t(`publisher.${listing.publisher_type}`)
+                : '—',
+        ],
     ];
 
-    const tags = (heading: string, prefix: string, keys: string[]) => (
+    const tags = (heading: string, items: string[]) => (
         <div className="grid content-start gap-3">
             <h2 className="text-lg font-semibold">{t(heading)}</h2>
             <ul className="grid gap-2 text-sm">
-                {keys.map((key) => (
-                    <li key={key} className="flex items-center gap-2">
+                {items.map((item) => (
+                    <li key={item} className="flex items-center gap-2">
                         <Check
                             className="size-4 shrink-0 text-primary"
                             aria-hidden
                         />
-                        {t(`${prefix}.${key}`)}
+                        {item}
                     </li>
                 ))}
             </ul>
@@ -118,6 +120,14 @@ export default function ListingPage({ listing, universities }: Props) {
         <>
             <Head title={title} />
             <Container className="grid gap-6 py-6">
+                {!isPublic && (
+                    <p
+                        role="status"
+                        className="rounded-md bg-secondary p-3 text-sm"
+                    >
+                        {t('listing.not_public')}
+                    </p>
+                )}
                 <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="grid min-w-0 gap-1">
                         <Link
@@ -138,7 +148,7 @@ export default function ListingPage({ listing, universities }: Props) {
                         </p>
                     </div>
                     <div className="flex gap-2">
-                        <ShareDialog title={title} />
+                        <ShareDialog title={title} listingId={listing.id} />
                         <FavoriteButton id={listing.id} className="border" />
                     </div>
                 </div>
@@ -217,21 +227,21 @@ export default function ListingPage({ listing, universities }: Props) {
                                     {distribution(
                                         'household.universities',
                                         household.universities,
-                                        (key) => universities[key] ?? key,
                                     )}
                                     {distribution(
                                         'household.nationalities',
                                         household.nationalities,
-                                        format.country,
                                     )}
                                 </div>
                             )}
-                            <p className="text-sm text-muted-foreground">
-                                {t('household.languages')}:{' '}
-                                {listing.languages
-                                    .map(format.language)
-                                    .join(' · ')}
-                            </p>
+                            {household.languages && (
+                                <p className="text-sm text-muted-foreground">
+                                    {t('household.languages')}:{' '}
+                                    {household.languages.groups
+                                        .map((g) => g.key)
+                                        .join(' · ')}
+                                </p>
+                            )}
                         </Panel>
 
                         {listing.match !== null && (
@@ -258,12 +268,8 @@ export default function ListingPage({ listing, universities }: Props) {
                         )}
 
                         <Panel className="grid gap-6 sm:grid-cols-2">
-                            {tags(
-                                'listing.amenities',
-                                'amenity',
-                                listing.amenities,
-                            )}
-                            {tags('listing.rules', 'rule', listing.rules)}
+                            {tags('listing.amenities', listing.amenities)}
+                            {tags('listing.rules', listing.rules)}
                         </Panel>
 
                         <Panel className="grid gap-3">
@@ -324,7 +330,10 @@ export default function ListingPage({ listing, universities }: Props) {
                                     </div>
                                 ))}
                             </dl>
-                            <ContactDialog className="w-full" />
+                            <ContactDialog
+                                className="w-full"
+                                listingId={listing.id}
+                            />
                             <p className="flex gap-2 text-xs text-muted-foreground">
                                 <ShieldAlert
                                     className="size-4 shrink-0"
@@ -332,6 +341,9 @@ export default function ListingPage({ listing, universities }: Props) {
                                 />
                                 {t('contact.safety')}
                             </p>
+                            {isPublic && (
+                                <ReportDialog listingId={listing.id} />
+                            )}
                         </Panel>
                     </aside>
                 </div>

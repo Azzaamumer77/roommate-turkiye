@@ -4,6 +4,7 @@ import { Chip } from '@/components/rm/ui';
 import { useFavorites } from '@/hooks/use-saved';
 import { useFormat } from '@/lib/format';
 import { usePublicPath, useT } from '@/lib/i18n';
+import { track } from '@/lib/track';
 import { cn } from '@/lib/utils';
 import type { Listing } from '@/types/listing';
 
@@ -21,7 +22,13 @@ export function FavoriteButton({
     return (
         <button
             type="button"
-            onClick={() => favorites.toggle(id)}
+            onClick={() => {
+                if (!saved) {
+                    track('listing_favorited', id);
+                }
+
+                favorites.toggle(id);
+            }}
             aria-pressed={saved}
             aria-label={t(saved ? 'saved.remove' : 'saved.add')}
             className={cn(
@@ -69,6 +76,13 @@ export function ListingCard({ listing }: { listing: Listing }) {
                     height={800}
                     className="size-full object-cover transition duration-300 group-hover:scale-103"
                 />
+                {listing.is_sample && (
+                    <span className="absolute start-3 bottom-3">
+                        <Chip className="bg-card/95 text-foreground">
+                            {t('listing.sample')}
+                        </Chip>
+                    </span>
+                )}
                 {listing.match !== null && (
                     <span className="absolute start-3 top-3">
                         <MatchBadge value={listing.match} />
