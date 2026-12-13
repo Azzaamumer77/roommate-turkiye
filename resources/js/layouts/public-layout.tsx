@@ -129,6 +129,9 @@ export default function PublicLayout({ children }: PropsWithChildren) {
                             · {t('brand.tagline')}
                         </p>
                         <p>{t('footer.free')}</p>
+                        <p className="text-xs">
+                            <bdi>{t('footer.data')}</bdi>
+                        </p>
                     </Container>
                 </footer>
             </div>

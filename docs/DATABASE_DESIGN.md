@@ -1,15 +1,57 @@
 # Database Design
 
-Status: **Phase 0 proposal, not final.** Items marked (?) depend on open questions. Database: MySQL 8.4, `utf8mb4`.
+Part 1 describes the schema as built in Phase 2. Part 2 is the original Phase 0 proposal, kept for the parts not built yet. Where they differ, Part 1 is correct.
 
-## Conventions
+## Part 1: as built
+
+MySQL 8.4, `utf8mb4`. Migrations: `2026_12_14_000001_create_reference_tables` and `2026_12_14_000002_create_property_and_listing_tables`.
+
+### Reference
+| Table | Notes |
+|---|---|
+| `data_sources`, `reference_imports` | Where each row came from; one log row per import with a checksum |
+| `provinces` → `districts` → `neighborhoods` | Neighbourhood names are unique per district, accent sensitive |
+| `universities`, `nationalities`, `languages` | |
+| `property_types`, `listing_types`, `amenities`, `house_rules` | Coded lists; `amenities.scope` is property or room |
+
+All carry `names` (JSON, per locale), `is_active` and `data_source_id`. Rows are deactivated, not deleted.
+
+### Property and listing
+| Table | Notes |
+|---|---|
+| `properties` | The physical home. `address` and exact coordinates are private |
+| `property_amenity`, `property_house_rule`, `property_university`, `room_amenity` | Links |
+| `rooms` → `beds` | Bed label unique per room; occupancy is vacant, reserved or occupied |
+| `listings` | The offer: property, optional room and bed. Money is `DECIMAL(12,2)`, currency TRY |
+| `listing_units` | Units held by live listings; the primary key prevents offering one twice |
+| `listing_status_history`, `listing_price_history` | Append-only |
+| `listing_reports` | open, resolved, dismissed |
+| `events` | Analytics; no foreign keys |
+
+`users` gained `verified_publisher_at` and `publishing_suspended_at`.
+
+### Residents
+`occupancies` (no name, no account link), `language_occupancy`, `consent_records`. Only consented, current residents are counted.
+
+### Differences from the proposal
+- Money is decimal, not integer kuruş.
+- URLs use the numeric listing id with a readable slug; there is no `public_id`.
+- No soft deletes: listings and properties have `archived_at`.
+- Residents are recorded by the publisher with a consent confirmation. The proposal had residents enter their own details. Nationality is not encrypted. Both need a decision before launch.
+- No media, favourites, questionnaire or market tables yet.
+
+---
+
+## Part 2: Phase 0 proposal
+
+### Conventions
 - `bigint` primary keys internally; a ULID `public_id` on anything that appears in a URL.
 - Money: unsigned `bigint` in kuruş plus `currency CHAR(3)` (default `TRY`).
 - Times stored in UTC, displayed in Europe/Istanbul.
 - Foreign keys everywhere except high-volume analytics event tables (noted below).
 - Soft deletes for listings and properties. Account deletion anonymizes personal data and keeps anonymous market history.
 
-## Core relationships
+### Core relationships
 ```
 provinces 1─* districts 1─* neighborhoods
 universities 1─* campuses *─1 neighborhoods
@@ -26,7 +68,7 @@ occupancies 1─* consents
 users *─* listings  (favorites)
 ```
 
-## The central model: property, unit, listing
+### The central model: property, unit, listing
 A **property** is a physical dwelling. **Rooms** and **beds** are its parts. A **listing** is an offer to rent one of them for a period. One property can have several listings at once (two rooms) and many over time.
 
 The seven requested listing types mix several ideas, so they are stored as separate dimensions:
@@ -42,7 +84,7 @@ The seven requested listing types mix several ideas, so they are stored as separ
 
 Integrity: `listings(property_id, room_id?, bed_id?)` uses composite foreign keys (`room_id, property_id` → `rooms`) so a listing cannot point to another property's room, plus a `CHECK` matching the filled columns to `scope`. A generated column with a unique index prevents two active listings for the same unit.
 
-## Tables by module
+### Tables by module
 **Identity:** `users`, `profiles` (gender optional, birth year), `user_verifications` (email, phone, university email), role and permission tables (spatie).
 
 **Reference:** `provinces`, `districts`, `neighborhoods` (official codes, `search_name`), `universities`, `campuses` (point), `university_email_domains`, `nationalities` (ISO 3166-1), `languages`, `amenities`, `house_rule_types`.
@@ -56,7 +98,7 @@ Integrity: `listings(property_id, room_id?, bed_id?)` uses composite foreign key
 
 **Media:** `media` (polymorphic), with processing and moderation status.
 
-## Occupancy and privacy
+### Occupancy and privacy
 - `occupancies`: property, room?, bed?, `user_id` nullable, move-in and move-out dates, status.
 - `occupancy_invitations`: residents add **their own** university, nationality and languages. A lister cannot enter these about another person. A resident without an account counts only toward the total.
 - `resident_attributes`: university, nationality (encrypted), languages, verification level.
@@ -72,7 +114,7 @@ Integrity: `listings(property_id, room_id?, bed_id?)` uses composite foreign key
 
 These rules mean "1 resident from Marmara University", as in the brief's example, would **not** be shown.
 
-## Compatibility
+### Compatibility
 - `questionnaire_versions`, `questions` (dimension, type), `question_options`.
 - `answer_sets` (user, version), `answers`.
 - `household_preferences` (lister's stated preferences).
@@ -81,10 +123,10 @@ These rules mean "1 resident from Marmara University", as in the brief's example
 
 Candidate dimensions: sleep schedule, cleanliness, noise, guests, smoking, pets, shared spaces, study or work from home. Questions that reveal religion indirectly (alcohol, diet, prayer) are excluded unless legal review and product owner say otherwise. A score needs a minimum coverage; otherwise "not enough information". With a single resident, a breakdown would expose that person's answers, so only the total is shown.
 
-## Engagement and moderation
+### Engagement and moderation
 `favorites`, `saved_searches`, `contact_requests` (?), `reports` (polymorphic), `moderation_actions`, `audit_logs`, `notifications`.
 
-## Market intelligence
+### Market intelligence
 Historical statistics cannot be reconstructed later, so capture starts with the first listing.
 
 - `listing_price_history`: append-only rent, deposit, commission at each change.
@@ -96,7 +138,7 @@ Historical statistics cannot be reconstructed later, so capture starts with the 
 
 Rules: figures are **asking** rents; use medians; publish only above a minimum sample (proposed 10); one unit counts once per period even if relisted; exclude removed-for-fraud listings and outliers. History stores area ids as they were at the time.
 
-## Analytics (no foreign keys, by design)
+### Analytics (no foreign keys, by design)
 `analytics_visitors`, `analytics_sessions` (source, medium, campaign, device class), `analytics_events` (time, type, session, listing id, small JSON payload), `search_events` (filters, result count), `analytics_daily_rollups`.
 
 These are high volume and pruned by date. MySQL partitioned tables cannot have foreign keys, so omitting them now keeps partitioning possible.

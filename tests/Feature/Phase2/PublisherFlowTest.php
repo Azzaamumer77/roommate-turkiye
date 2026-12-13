@@ -3,6 +3,7 @@
 use App\Domains\Listing\ListingStatus;
 use App\Domains\Listing\ListingWorkflow;
 use App\Domains\Listing\Models\Listing;
+use App\Domains\Occupancy\Models\Occupancy;
 use App\Domains\Property\Models\Bed;
 use App\Domains\Property\Models\Property;
 use App\Domains\Property\Models\Room;
@@ -151,4 +152,34 @@ test('browser events are accepted only for public listings and known names', fun
     $this->postJson('/events', ['name' => 'listing_published', 'listing' => $listing->id])->assertUnprocessable();
 
     expect(DB::table('events')->where('name', 'share_clicked')->count())->toBe(0);
+});
+
+test('browsing does not use up the report limit', function () {
+    $listing = Listing::factory()->create();
+    $workflow = app(ListingWorkflow::class);
+    foreach ([ListingStatus::Submitted, ListingStatus::Approved, ListingStatus::Published] as $status) {
+        $workflow->transition($listing, $status);
+    }
+
+    foreach (range(1, 8) as $ignored) {
+        $this->getJson('/locations/districts?province=1')->assertOk();
+    }
+
+    $this->post("/listings/{$listing->id}/report", ['reason' => 'other'])->assertRedirect();
+});
+
+test('a publisher records a resident, then withdraws consent and ends the stay', function () {
+    $property = Property::factory()->create(['owner_id' => $this->owner->id]);
+    $bed = Bed::factory()->for(Room::factory()->for($property)->create())->create();
+
+    $this->actingAs($this->owner)->post("/my/properties/{$property->id}/residents", [
+        'bed_id' => $bed->id, 'gender' => 'female', 'starts_on' => now()->subMonth()->toDateString(), 'consent' => true,
+    ])->assertSessionHasNoErrors()->assertRedirect();
+    $resident = Occupancy::firstOrFail();
+
+    $this->patch("/my/residents/{$resident->id}/withdraw")->assertRedirect();
+    $this->patch("/my/residents/{$resident->id}/end")->assertRedirect();
+    expect($resident->refresh()->ends_on)->not->toBeNull();
+
+    $this->actingAs(user())->patch("/my/residents/{$resident->id}/end")->assertForbidden();
 });

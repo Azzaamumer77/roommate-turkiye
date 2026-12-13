@@ -32,7 +32,7 @@ Route::group([
     'where' => ['locale' => implode('|', Locales::prefixed())],
 ], $public);
 
-Route::post('locale', LocaleController::class)->middleware('throttle:30,1')->name('locale.update');
+Route::post('locale', LocaleController::class)->middleware('throttle:30,1,locale')->name('locale.update');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', [AccountController::class, 'overview'])->name('dashboard');
@@ -49,13 +49,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::controller(MyListingController::class)->group(function () {
             Route::get('listings', 'index')->name('listings');
             Route::get('listings/create', 'create')->name('listings.create');
-            Route::post('listings', 'store')->middleware('throttle:20,60')->name('listings.store');
+            Route::post('listings', 'store')->middleware('throttle:20,60,create')->name('listings.store');
             Route::get('listings/{listing}/edit', 'edit')->name('listings.edit');
             Route::patch('listings/{listing}', 'update')->name('listings.update');
             Route::post('listings/{listing}/status', 'status')->name('listings.status');
         });
         Route::controller(PropertyController::class)->group(function () {
-            Route::post('properties', 'store')->middleware('throttle:20,60')->name('properties.store');
+            Route::post('properties', 'store')->middleware('throttle:20,60,create')->name('properties.store');
             Route::get('properties/{property}/edit', 'edit')->name('properties.edit');
             Route::patch('properties/{property}', 'update')->name('properties.update');
         });
@@ -76,11 +76,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
 });
 
 // Cascading location selectors.
-Route::middleware('throttle:120,1')->controller(LocationController::class)->prefix('locations')->name('locations.')->group(function () {
+Route::middleware('throttle:120,1,locations')->controller(LocationController::class)->prefix('locations')->name('locations.')->group(function () {
     Route::get('districts', 'districts')->name('districts');
     Route::get('neighborhoods', 'neighborhoods')->name('neighborhoods');
 });
 
-Route::get('listing-cards', ListingCardController::class)->middleware('throttle:60,1')->name('listings.cards');
-Route::post('events', EventController::class)->middleware('throttle:60,1')->name('events');
-Route::post('listings/{listing}/report', [ListingController::class, 'report'])->middleware('throttle:5,10')->name('listings.report');
+Route::get('listing-cards', ListingCardController::class)->middleware('throttle:60,1,cards')->name('listings.cards');
+Route::post('events', EventController::class)->middleware('throttle:60,1,events')->name('events');
+Route::post('listings/{listing}/report', [ListingController::class, 'report'])->middleware('throttle:5,10,report')->name('listings.report');

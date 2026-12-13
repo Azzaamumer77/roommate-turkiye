@@ -50,3 +50,7 @@ Windows note: if Pint fails with a `phar` error mentioning another folder, PHP's
 ## Translations
 
 Interface strings are in `lang/{tr,en,ur,ar,ru,es}/ui.php`. Add every key to all six; tests fail otherwise.
+
+## Phase 2 documents
+
+[Environment](docs/ENVIRONMENT.md) · [Data sources](docs/DATA_SOURCES.md) · [Database](docs/DATABASE_DESIGN.md) · [Properties](docs/PROPERTY_WORKFLOW.md) · [Listings](docs/LISTING_WORKFLOW.md) · [Publishing](docs/PUBLISHING_WORKFLOW.md) · [Analytics](docs/ANALYTICS_EVENTS.md) · [Changelog](CHANGELOG.md)

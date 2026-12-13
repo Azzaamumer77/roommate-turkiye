@@ -99,22 +99,23 @@ export default function ListingPage({ listing, isPublic }: Props) {
         ],
     ];
 
-    const tags = (heading: string, items: string[]) => (
-        <div className="grid content-start gap-3">
-            <h2 className="text-lg font-semibold">{t(heading)}</h2>
-            <ul className="grid gap-2 text-sm">
-                {items.map((item) => (
-                    <li key={item} className="flex items-center gap-2">
-                        <Check
-                            className="size-4 shrink-0 text-primary"
-                            aria-hidden
-                        />
-                        {item}
-                    </li>
-                ))}
-            </ul>
-        </div>
-    );
+    const tags = (heading: string, items: string[]) =>
+        items.length > 0 && (
+            <div className="grid content-start gap-3">
+                <h2 className="text-lg font-semibold">{t(heading)}</h2>
+                <ul className="grid gap-2 text-sm">
+                    {items.map((item) => (
+                        <li key={item} className="flex items-center gap-2">
+                            <Check
+                                className="size-4 shrink-0 text-primary"
+                                aria-hidden
+                            />
+                            {item}
+                        </li>
+                    ))}
+                </ul>
+            </div>
+        );
 
     return (
         <>
