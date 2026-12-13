@@ -57,6 +57,7 @@ export default defineConfig({
             '.github/**',
             'docs/**',
             'lang/**',
+            'pint.json',
             'composer.json',
             'resources/js/components/ui/*',
             'resources/views/mail/*',

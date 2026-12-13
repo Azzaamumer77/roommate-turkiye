@@ -13,33 +13,62 @@ export function MapPreview({ listings }: { listings: Listing[] }) {
     const format = useFormat();
     const path = usePublicPath();
 
+    // With several provinces on screen, show one pin for each to avoid pile-ups.
+    const provinces = [...new Set(listings.map((l) => l.province))];
+    const pins =
+        provinces.length > 1
+            ? provinces.map((province) => {
+                  const inside = listings.filter(
+                      (l) => l.province === province,
+                  );
+                  const average = (values: number[]) =>
+                      values.reduce((sum, v) => sum + v, 0) / values.length;
+
+                  return {
+                      key: province,
+                      href: `${path('/ilanlar')}?view=map&province=${encodeURIComponent(province)}`,
+                      label: `${province} · ${inside.length}`,
+                      title: province,
+                      lat: average(inside.map((l) => l.lat)),
+                      lng: average(inside.map((l) => l.lng)),
+                  };
+              })
+            : listings.map((l) => ({
+                  key: String(l.id),
+                  href: path(`/ilan/${l.slug}`),
+                  label: format.money(l.rent),
+                  title: `${l.neighborhood}, ${l.district}`,
+                  lat: l.lat,
+                  lng: l.lng,
+              }));
+
     const scale = (values: number[], value: number) => {
         const min = Math.min(...values);
         const span = Math.max(...values) - min;
 
-        return span === 0 ? 50 : 12 + ((value - min) / span) * 76;
+        return span === 0 ? 50 : 15 + ((value - min) / span) * 70;
     };
-    const lats = listings.map((l) => l.lat);
-    const lngs = listings.map((l) => l.lng);
+    const lats = pins.map((p) => p.lat);
+    const lngs = pins.map((p) => p.lng);
 
     return (
         <div
             dir="ltr"
             className="relative h-[28rem] overflow-hidden rounded-xl border bg-secondary bg-[linear-gradient(var(--border)_1px,transparent_1px),linear-gradient(90deg,var(--border)_1px,transparent_1px)] bg-size-[48px_48px]"
         >
-            {listings.map((listing) => (
+            {pins.map((pin) => (
                 <Link
-                    key={listing.id}
-                    href={path(`/ilan/${listing.slug}`)}
+                    key={pin.key}
+                    href={pin.href}
                     style={{
-                        left: `${scale(lngs, listing.lng)}%`,
-                        top: `${100 - scale(lats, listing.lat)}%`,
+                        left: `${scale(lngs, pin.lng)}%`,
+                        top: `${100 - scale(lats, pin.lat)}%`,
                     }}
                     className="absolute flex -translate-x-1/2 -translate-y-full items-center gap-1 rounded-full border bg-card px-2 py-1 text-xs font-semibold whitespace-nowrap shadow-md hover:z-10 hover:bg-primary hover:text-primary-foreground focus:z-10"
-                    title={`${listing.neighborhood}, ${listing.district}`}
+                    title={pin.title}
                 >
                     <MapPin className="size-3.5" aria-hidden />
-                    {format.money(listing.rent)}
+                    {pin.label}
                 </Link>
             ))}
             <p

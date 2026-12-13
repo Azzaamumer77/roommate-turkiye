@@ -20,6 +20,8 @@ Checked 2026-12-13. Status of every decision: **proposed**.
 **Fix before phase 1:** install a full PHP 8.5 build with `intl`, `gd` (JPEG, WebP) or `imagick`, `exif`, `pdo_mysql`, `zip`. Laravel Herd or the official windows.php.net build are candidates; verify the extensions after installing.
 
 ## 2. Decisions
+**Phase 1 changes:** tests use **Pest 4** (PHPUnit 12) because Pest 5 needs PHP 8.4.1+ and 8.4.0 is installed. Portable PHP 8.5.13 is in `%USERPROFILE%\\tools\\php85` but needs a newer Visual C++ runtime (`winget upgrade Microsoft.VCRedist.2015+.x64`, administrator). Listing paths are `/ilanlar` and `/ilan/{slug}-{id}`, with a `/{locale}` prefix for languages other than Turkish.
+
 | # | Decision | Reason |
 |---|---|---|
 | 1 | Laravel 13 (13.46.0) | Current major; PHP 8.3+; security fixes to 17 March 2028 |

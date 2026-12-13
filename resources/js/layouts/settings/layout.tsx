@@ -20,7 +20,7 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
     return (
         <Container className="grid gap-6 py-6 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-10">
             <nav
-                className="flex gap-1 overflow-x-auto lg:flex-col"
+                className="flex flex-wrap gap-1 lg:flex-col lg:flex-nowrap"
                 aria-label={t('nav.account')}
             >
                 {items.map(([href, label]) => (
