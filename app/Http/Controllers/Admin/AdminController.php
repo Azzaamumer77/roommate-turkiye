@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Domains\Preview\PreviewCatalog;
+use App\Domains\Listing\ListingStatus;
+use App\Domains\Listing\Models\Listing;
+use App\Domains\Listing\Models\ListingReport;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Inertia\Inertia;
@@ -10,13 +12,19 @@ use Inertia\Response;
 
 class AdminController extends Controller
 {
-    public const PLANNED = ['publishers', 'properties', 'moderation', 'market'];
+    public const PLANNED = ['market'];
 
-    public function overview(PreviewCatalog $catalog): Response
+    public function overview(): Response
     {
         return Inertia::render('admin/overview', [
-            'registeredUsers' => User::count(),
-            'listings' => array_slice($catalog->all(), 0, 5),
+            'counts' => [
+                'users' => User::count(),
+                'published' => Listing::query()->visible()->count(),
+                'pending' => Listing::query()->where('status', ListingStatus::Submitted->value)->whereNull('archived_at')->count(),
+                'reports' => ListingReport::query()->where('status', 'open')->count(),
+            ],
+            'latest' => Listing::query()->visible()->with(['type', 'property.district'])->latest('published_at')->limit(5)->get()
+                ->map(fn (Listing $l) => ['label' => $l->type->label().' · '.$l->property->district->label(), 'value' => (float) $l->rent]),
         ]);
     }
 
@@ -38,11 +46,6 @@ class AdminController extends Controller
                     'created_at' => $user->created_at?->toDateString(),
                 ]),
         ]);
-    }
-
-    public function listings(PreviewCatalog $catalog): Response
-    {
-        return Inertia::render('admin/listings', ['listings' => $catalog->all()]);
     }
 
     public function analytics(): Response

@@ -2,6 +2,7 @@
 
 use App\Domains\Identity\Permission;
 use App\Http\Controllers\Admin\AdminController;
+use App\Http\Controllers\Admin\MarketplaceController;
 use App\Http\Controllers\Admin\ReferenceController;
 use Illuminate\Support\Facades\Route;
 
@@ -13,7 +14,18 @@ Route::middleware(['auth', 'verified', $can(Permission::AccessAdmin)])
     ->group(function () use ($can) {
         Route::get('/', [AdminController::class, 'overview'])->name('overview');
         Route::get('users', [AdminController::class, 'users'])->middleware($can(Permission::ViewUsers))->name('users');
-        Route::get('listings', [AdminController::class, 'listings'])->middleware($can(Permission::ManageListings))->name('listings');
+        Route::middleware($can(Permission::ManageListings))->controller(MarketplaceController::class)->group(function () {
+            Route::get('listings', 'listings')->name('listings');
+            Route::post('listings/{listing}/{action}', 'moderate')->whereIn('action', ['approve', 'reject', 'suspend', 'unsuspend', 'archive'])->name('listings.action');
+            Route::get('properties', 'properties')->name('properties');
+            Route::post('properties/{property}/archive', 'archiveProperty')->name('properties.archive');
+            Route::get('publishers', 'publishers')->name('publishers');
+            Route::get('moderation', 'moderation')->name('moderation');
+        });
+        Route::middleware($can(Permission::ModerateListings))->controller(MarketplaceController::class)->group(function () {
+            Route::post('publishers/{user}/{action}', 'publisher')->whereIn('action', ['verify', 'unverify', 'suspend', 'unsuspend'])->name('publishers.action');
+            Route::post('reports/{report}', 'report')->name('reports.update');
+        });
         Route::get('analytics', [AdminController::class, 'analytics'])->middleware($can(Permission::ViewAnalytics))->name('analytics');
         Route::get('settings', [AdminController::class, 'settings'])->middleware($can(Permission::ManageSettings))->name('settings');
         Route::middleware($can(Permission::ManageReference))->controller(ReferenceController::class)->group(function () {
