@@ -1,6 +1,6 @@
 # RoomMate Türkiye
 
-*Find the Right Home. Find the Right People.*
+_Find the Right Home. Find the Right People._
 
 Laravel 13 · Inertia 3 · React 19 · TypeScript · Tailwind 4 · MySQL 8.4 · Pest
 
