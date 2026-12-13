@@ -10,7 +10,7 @@ final class AggregateSuppressor
 {
     public function __construct(
         private readonly int $minContributors = 3,
-        private readonly int $minGroup = 2,
+        private readonly int $minGroup = 3,
     ) {}
 
     /**

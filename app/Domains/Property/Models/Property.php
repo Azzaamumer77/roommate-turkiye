@@ -1,0 +1,114 @@
+<?php
+
+namespace App\Domains\Property\Models;
+
+use App\Domains\Listing\Models\Listing;
+use App\Domains\Occupancy\Models\Occupancy;
+use App\Domains\Reference\Models\Amenity;
+use App\Domains\Reference\Models\District;
+use App\Domains\Reference\Models\HouseRule;
+use App\Domains\Reference\Models\Neighborhood;
+use App\Domains\Reference\Models\PropertyType;
+use App\Domains\Reference\Models\Province;
+use App\Domains\Reference\Models\University;
+use App\Models\User;
+use Database\Factories\PropertyFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+/** The physical home. What is offered to rent is a Listing. */
+class Property extends Model
+{
+    /** @use HasFactory<PropertyFactory> */
+    use HasFactory;
+
+    protected $guarded = ['id', 'owner_id', 'is_sample', 'archived_at'];
+
+    protected static function newFactory(): PropertyFactory
+    {
+        return PropertyFactory::new();
+    }
+
+    /** @return array<string, string> */
+    protected function casts(): array
+    {
+        return ['is_sample' => 'boolean', 'archived_at' => 'datetime'];
+    }
+
+    public function neighborhoodLabel(): ?string
+    {
+        return $this->neighborhood?->label() ?? $this->neighborhood_name;
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function owner(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'owner_id');
+    }
+
+    /** @return BelongsTo<PropertyType, $this> */
+    public function type(): BelongsTo
+    {
+        return $this->belongsTo(PropertyType::class, 'property_type_id');
+    }
+
+    /** @return BelongsTo<Province, $this> */
+    public function province(): BelongsTo
+    {
+        return $this->belongsTo(Province::class);
+    }
+
+    /** @return BelongsTo<District, $this> */
+    public function district(): BelongsTo
+    {
+        return $this->belongsTo(District::class);
+    }
+
+    /** @return BelongsTo<Neighborhood, $this> */
+    public function neighborhood(): BelongsTo
+    {
+        return $this->belongsTo(Neighborhood::class);
+    }
+
+    /** @return HasMany<Room, $this> */
+    public function rooms(): HasMany
+    {
+        return $this->hasMany(Room::class);
+    }
+
+    /** @return HasMany<Listing, $this> */
+    public function listings(): HasMany
+    {
+        return $this->hasMany(Listing::class);
+    }
+
+    /** @return HasMany<Occupancy, $this> */
+    public function occupancies(): HasMany
+    {
+        return $this->hasMany(Occupancy::class);
+    }
+
+    /** @return BelongsToMany<Amenity, $this> */
+    public function amenities(): BelongsToMany
+    {
+        return $this->belongsToMany(Amenity::class, 'property_amenity');
+    }
+
+    /** @return BelongsToMany<HouseRule, $this> */
+    public function houseRules(): BelongsToMany
+    {
+        return $this->belongsToMany(HouseRule::class, 'property_house_rule');
+    }
+
+    /** Universities the publisher says are nearby.
+     *
+     * @return BelongsToMany<University, $this>
+     */
+    public function universities(): BelongsToMany
+    {
+        return $this->belongsToMany(University::class, 'property_university');
+    }
+}
