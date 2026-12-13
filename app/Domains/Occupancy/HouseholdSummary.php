@@ -27,9 +27,9 @@ final class HouseholdSummary
         return [
             'total' => $current->count(),
             'gender_split' => $this->suppressor->genderSplit((int) $genders->get('male', 0), (int) $genders->get('female', 0)),
-            'universities' => $this->suppressor->distribution($consented->pluck('university_id')->filter()->map(strval(...))->values()->all()),
-            'nationalities' => $this->suppressor->distribution($consented->pluck('nationality_id')->filter()->map(strval(...))->values()->all()),
-            'languages' => $this->suppressor->distribution($consented->flatMap(fn (Occupancy $o) => $o->languages->pluck('id'))->map(strval(...))->values()->all()),
+            'universities' => $this->suppressor->distribution(array_values($consented->pluck('university_id')->filter()->map(fn ($id) => (string) $id)->all())),
+            'nationalities' => $this->suppressor->distribution(array_values($consented->pluck('nationality_id')->filter()->map(fn ($id) => (string) $id)->all())),
+            'languages' => $this->suppressor->distribution(array_values($consented->flatMap(fn (Occupancy $o) => $o->languages->pluck('id'))->map(fn ($id) => (string) $id)->all())),
         ];
     }
 }

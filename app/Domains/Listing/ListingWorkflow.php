@@ -109,7 +109,10 @@ final class ListingWorkflow
         });
     }
 
-    /** Unit keys a listing covers: its bed, else its room's beds, else every unit of the property. */
+    /** Unit keys a listing covers: its bed, else its room's beds, else every unit of the property.
+     *
+     * @return list<string>
+     */
     public function unitKeys(Listing $listing): array
     {
         if ($listing->bed_id !== null) {
@@ -124,9 +127,9 @@ final class ListingWorkflow
             return ["property:{$listing->property_id}"];
         }
 
-        return $rooms->flatMap(fn (Room $room) => $room->beds->isEmpty()
+        return array_values($rooms->flatMap(fn (Room $room) => $room->beds->isEmpty()
             ? ["room:{$room->id}"]
-            : $room->beds->map(fn (Bed $bed) => "bed:{$bed->id}"))->values()->all();
+            : $room->beds->map(fn (Bed $bed) => "bed:{$bed->id}")->all())->all());
     }
 
     /**

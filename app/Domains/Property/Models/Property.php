@@ -19,7 +19,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-/** The physical home. What is offered to rent is a Listing. */
+/**
+ * The physical home. What is offered to rent is a Listing.
+ *
+ * @property int $id
+ * @property int $owner_id
+ */
 class Property extends Model
 {
     /** @use HasFactory<PropertyFactory> */

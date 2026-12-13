@@ -1,5 +1,6 @@
 <?php
 
+use App\Domains\Listing\ListingRuleViolation;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\SetLocale;
@@ -29,6 +30,11 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // A refused business rule returns to the form with a translated message.
+        $exceptions->render(fn (ListingRuleViolation $e) => back()->withErrors([
+            'rule' => __('ui')['rule.'.$e->getMessage()],
+        ]));
+
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );

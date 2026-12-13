@@ -1,6 +1,6 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import { Heart, Plus, Settings, ShieldCheck } from 'lucide-react';
-import { Container, EmptyState } from '@/components/rm/ui';
+import { Container } from '@/components/rm/ui';
 import { Button } from '@/components/ui/button';
 import { usePublicPath, useT } from '@/lib/i18n';
 
@@ -41,14 +41,14 @@ export default function Overview() {
                 <h2 className="text-lg font-semibold">
                     {t('account.my_listings')}
                 </h2>
-                <EmptyState title={t('account.no_listings')}>
+                <div className="flex flex-wrap gap-2">
                     <Button asChild>
-                        <Link href="/publish">
+                        <Link href="/my/listings">
                             <Plus aria-hidden />
-                            {t('nav.publish')}
+                            {t('account.my_listings')}
                         </Link>
                     </Button>
-                </EmptyState>
+                </div>
             </Container>
         </>
     );

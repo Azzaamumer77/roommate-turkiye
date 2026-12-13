@@ -18,7 +18,7 @@ final class OccupancyRegistrar
     {
         return DB::transaction(function () use ($property, $attributes, $languageIds, $consented, $recordedBy) {
             $bed = isset($attributes['bed_id'])
-                ? Bed::query()->lockForUpdate()->whereHas('room', fn ($q) => $q->where('property_id', $property->id))->findOrFail($attributes['bed_id'])
+                ? Bed::query()->lockForUpdate()->whereHas('room', fn ($q) => $q->where('property_id', $property->id))->findOrFail((int) $attributes['bed_id'])
                 : null;
 
             if ($bed !== null) {

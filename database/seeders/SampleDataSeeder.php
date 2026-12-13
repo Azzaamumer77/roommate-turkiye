@@ -101,7 +101,7 @@ class SampleDataSeeder extends Seeder
             $listing = new Listing([
                 'property_id' => $property->id,
                 'room_id' => $room?->id,
-                'bed_id' => in_array($type, ['bed_space', 'dormitory'], true) ? $bed?->id : null,
+                'bed_id' => in_array($type, ['bed_space', 'dormitory'], true) ? $bed->id ?? null : null,
                 'listing_type_id' => ListingType::query()->where('code', $type)->valueOrFail('id'),
                 'title' => $title,
                 'description' => $language === 'en'
@@ -129,7 +129,7 @@ class SampleDataSeeder extends Seeder
                     'university_id' => University::query()->where('name', 'like', "$uni%")->value('id'),
                     'nationality_id' => Nationality::query()->where('code', $nationality)->value('id'),
                     'starts_on' => now()->subMonths(3)->toDateString(),
-                ], Language::query()->where('code', 'tr')->pluck('id')->all(), true, null);
+                ], [(int) Language::query()->where('code', 'tr')->value('id')], true, null);
             }
         }
     }

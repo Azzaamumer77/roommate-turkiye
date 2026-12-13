@@ -21,6 +21,8 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * @property int $id
+ * @property int $publisher_id
+ * @property int $property_id
  * @property ListingStatus $status
  * @property string $title
  * @property string $rent

@@ -16,7 +16,7 @@ class ListingFactory extends Factory
     {
         return [
             'property_id' => Property::factory(),
-            'publisher_id' => fn (array $a) => Property::findOrFail($a['property_id'])->owner_id,
+            'publisher_id' => fn (array $a) => Property::query()->whereKey($a['property_id'])->valueOrFail('owner_id'),
             'listing_type_id' => fn () => (ListingType::query()->first() ?? ListingType::create(['code' => 'private_room']))->id,
             'title' => fake()->sentence(4),
             'description' => fake()->paragraph(),

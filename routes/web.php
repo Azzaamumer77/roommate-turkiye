@@ -1,8 +1,13 @@
 <?php
 
 use App\Http\Controllers\Account\AccountController;
+use App\Http\Controllers\Account\ListingController as MyListingController;
+use App\Http\Controllers\Account\OccupancyController;
+use App\Http\Controllers\Account\PropertyController;
+use App\Http\Controllers\Account\UnitController;
 use App\Http\Controllers\Public\EventController;
 use App\Http\Controllers\Public\HomeController;
+use App\Http\Controllers\Public\ListingCardController;
 use App\Http\Controllers\Public\ListingController;
 use App\Http\Controllers\Public\LocaleController;
 use App\Http\Controllers\Public\LocationController;
@@ -31,11 +36,44 @@ Route::post('locale', LocaleController::class)->middleware('throttle:30,1')->nam
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', [AccountController::class, 'overview'])->name('dashboard');
-    Route::get('publish', [AccountController::class, 'publish'])->name('publish');
 });
 
 require __DIR__.'/settings.php';
 require __DIR__.'/admin.php';
+
+// What publishers manage.
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('publish', [PropertyController::class, 'create'])->name('publish');
+
+    Route::prefix('my')->name('my.')->group(function () {
+        Route::controller(MyListingController::class)->group(function () {
+            Route::get('listings', 'index')->name('listings');
+            Route::get('listings/create', 'create')->name('listings.create');
+            Route::post('listings', 'store')->middleware('throttle:20,60')->name('listings.store');
+            Route::get('listings/{listing}/edit', 'edit')->name('listings.edit');
+            Route::patch('listings/{listing}', 'update')->name('listings.update');
+            Route::post('listings/{listing}/status', 'status')->name('listings.status');
+        });
+        Route::controller(PropertyController::class)->group(function () {
+            Route::post('properties', 'store')->middleware('throttle:20,60')->name('properties.store');
+            Route::get('properties/{property}/edit', 'edit')->name('properties.edit');
+            Route::patch('properties/{property}', 'update')->name('properties.update');
+        });
+        Route::controller(UnitController::class)->group(function () {
+            Route::post('properties/{property}/rooms', 'storeRoom')->name('rooms.store');
+            Route::patch('rooms/{room}', 'updateRoom')->name('rooms.update');
+            Route::delete('rooms/{room}', 'destroyRoom')->name('rooms.destroy');
+            Route::post('rooms/{room}/beds', 'storeBed')->name('beds.store');
+            Route::patch('beds/{bed}', 'updateBed')->name('beds.update');
+            Route::delete('beds/{bed}', 'destroyBed')->name('beds.destroy');
+        });
+        Route::controller(OccupancyController::class)->group(function () {
+            Route::post('properties/{property}/residents', 'store')->name('residents.store');
+            Route::patch('residents/{occupancy}/end', 'end')->name('residents.end');
+            Route::patch('residents/{occupancy}/withdraw', 'withdraw')->name('residents.withdraw');
+        });
+    });
+});
 
 // Cascading location selectors.
 Route::middleware('throttle:120,1')->controller(LocationController::class)->prefix('locations')->name('locations.')->group(function () {
@@ -43,6 +81,6 @@ Route::middleware('throttle:120,1')->controller(LocationController::class)->pref
     Route::get('neighborhoods', 'neighborhoods')->name('neighborhoods');
 });
 
-Route::get('listing-cards', [SavedController::class, 'cards'])->middleware('throttle:60,1')->name('listings.cards');
+Route::get('listing-cards', ListingCardController::class)->middleware('throttle:60,1')->name('listings.cards');
 Route::post('events', EventController::class)->middleware('throttle:60,1')->name('events');
 Route::post('listings/{listing}/report', [ListingController::class, 'report'])->middleware('throttle:5,10')->name('listings.report');

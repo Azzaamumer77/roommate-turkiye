@@ -29,7 +29,7 @@ class PropertyFactory extends Factory
             'property_type_id' => fn () => (PropertyType::query()->first() ?? PropertyType::create(['code' => 'apartment']))->id,
             'title' => fake()->sentence(3),
             'district_id' => fn () => $district()->id,
-            'province_id' => fn (array $a) => District::findOrFail($a['district_id'])->province_id,
+            'province_id' => fn (array $a) => District::query()->whereKey($a['district_id'])->valueOrFail('province_id'),
             'total_rooms' => 3,
             'bedrooms' => 2,
             'bathrooms' => 1,

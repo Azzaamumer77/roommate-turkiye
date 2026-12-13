@@ -6,13 +6,20 @@ use App\Domains\Property\Models\Property;
 use App\Domains\Reference\Models\Language;
 use App\Domains\Reference\Models\Nationality;
 use App\Domains\Reference\Models\University;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-/** One resident's stay, described without a name. */
+/**
+ * One resident's stay, described without a name.
+ *
+ * @property int $id
+ * @property CarbonImmutable $starts_on
+ * @property CarbonImmutable|null $ends_on
+ */
 class Occupancy extends Model
 {
     public const AGGREGATE_PURPOSE = 'aggregate_statistics';
