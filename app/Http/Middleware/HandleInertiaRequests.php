@@ -2,6 +2,8 @@
 
 namespace App\Http\Middleware;
 
+use App\Domains\Identity\Permission;
+use App\Support\Locales;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -40,7 +42,18 @@ class HandleInertiaRequests extends Middleware
             'name' => config('app.name'),
             'auth' => [
                 'user' => $request->user(),
+                'isStaff' => (bool) $request->user()?->checkPermissionTo(Permission::AccessAdmin->value),
             ],
+            'locale' => fn () => [
+                'current' => app()->getLocale(),
+                'dir' => Locales::direction(app()->getLocale()),
+                'available' => array_map(
+                    fn (string $code) => ['code' => $code, 'name' => config("locales.supported.$code.name")],
+                    Locales::codes(),
+                ),
+            ],
+            'translations' => fn () => trans('ui'),
+            'preview' => (bool) config('app.preview'),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }

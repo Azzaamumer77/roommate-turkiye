@@ -10,6 +10,13 @@ declare module '@inertiajs/core' {
     export interface InertiaConfig {
         sharedPageProps: {
             name: string;
+            preview: boolean;
+            translations: Record<string, string>;
+            locale: {
+                current: string;
+                dir: 'ltr' | 'rtl';
+                available: { code: string; name: string }[];
+            };
             auth: Auth;
             sidebarOpen: boolean;
             [key: string]: unknown;

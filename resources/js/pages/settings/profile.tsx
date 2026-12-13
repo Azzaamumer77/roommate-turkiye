@@ -1,3 +1,5 @@
+import { useLocale, useT } from '@/lib/i18n';
+import { Select } from '@/components/rm/ui';
 import { Form, Head, usePage } from '@inertiajs/react';
 import { Link } from '@inertiajs/react';
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
@@ -22,19 +24,21 @@ export default function Profile({
     mustVerifyEmail: boolean;
     status?: string;
 }) {
+    const t = useT();
     const { auth } = usePage<PageProps>().props;
+    const { current, available } = useLocale();
 
     return (
         <>
-            <Head title="Profile settings" />
+            <Head title={t('Profile settings')} />
 
-            <h1 className="sr-only">Profile settings</h1>
+            <h1 className="sr-only">{t('Profile settings')}</h1>
 
             <div className="space-y-6">
                 <Heading
                     variant="small"
-                    title="Profile"
-                    description="Update your name and email address"
+                    title={t('Profile')}
+                    description={t('Update your name and email address')}
                 />
 
                 <Form
@@ -47,7 +51,7 @@ export default function Profile({
                     {({ processing, errors }) => (
                         <>
                             <div className="grid gap-2">
-                                <Label htmlFor="name">Name</Label>
+                                <Label htmlFor="name">{t('Name')}</Label>
 
                                 <Input
                                     id="name"
@@ -56,7 +60,7 @@ export default function Profile({
                                     name="name"
                                     required
                                     autoComplete="name"
-                                    placeholder="Full name"
+                                    placeholder={t('Full name')}
                                 />
 
                                 <InputError
@@ -66,7 +70,9 @@ export default function Profile({
                             </div>
 
                             <div className="grid gap-2">
-                                <Label htmlFor="email">Email address</Label>
+                                <Label htmlFor="email">
+                                    {t('Email address')}
+                                </Label>
 
                                 <Input
                                     id="email"
@@ -76,7 +82,7 @@ export default function Profile({
                                     name="email"
                                     required
                                     autoComplete="username"
-                                    placeholder="Email address"
+                                    placeholder={t('Email address')}
                                 />
 
                                 <InputError
@@ -85,26 +91,94 @@ export default function Profile({
                                 />
                             </div>
 
+                            <div className="grid gap-2">
+                                <Label htmlFor="phone">
+                                    {t('profile.phone')}
+                                </Label>
+                                <Input
+                                    id="phone"
+                                    type="tel"
+                                    name="phone"
+                                    dir="ltr"
+                                    autoComplete="tel"
+                                    defaultValue={auth.user.phone ?? ''}
+                                />
+                                <InputError message={errors.phone} />
+                            </div>
+
+                            <div className="grid gap-2">
+                                <Label htmlFor="locale">
+                                    {t('profile.language')}
+                                </Label>
+                                <Select
+                                    id="locale"
+                                    name="locale"
+                                    defaultValue={auth.user.locale ?? current}
+                                >
+                                    {available.map((locale) => (
+                                        <option
+                                            key={locale.code}
+                                            value={locale.code}
+                                        >
+                                            {locale.name}
+                                        </option>
+                                    ))}
+                                </Select>
+                                <InputError message={errors.locale} />
+                            </div>
+
+                            <div className="grid gap-2">
+                                <Label htmlFor="publisher_type">
+                                    {t('profile.publisher')}
+                                </Label>
+                                <Select
+                                    id="publisher_type"
+                                    name="publisher_type"
+                                    defaultValue={
+                                        auth.user.publisher_type ?? ''
+                                    }
+                                >
+                                    <option value="">
+                                        {t('profile.not_publisher')}
+                                    </option>
+                                    {[
+                                        'owner',
+                                        'tenant',
+                                        'agent',
+                                        'provider',
+                                    ].map((type) => (
+                                        <option key={type} value={type}>
+                                            {t(`publisher.${type}`)}
+                                        </option>
+                                    ))}
+                                </Select>
+                                <InputError message={errors.publisher_type} />
+                            </div>
+
                             {mustVerifyEmail &&
                                 auth.user.email_verified_at === null && (
                                     <div>
                                         <p className="-mt-4 text-sm text-muted-foreground">
-                                            Your email address is unverified.{' '}
+                                            {t(
+                                                'Your email address is unverified.',
+                                            )}{' '}
                                             <Link
                                                 href={send()}
                                                 as="button"
                                                 className="text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-neutral-500"
                                             >
-                                                Click here to re-send the
-                                                verification email.
+                                                {t(
+                                                    'Click here to re-send the verification email.',
+                                                )}
                                             </Link>
                                         </p>
 
                                         {status ===
                                             'verification-link-sent' && (
                                             <div className="mt-2 text-sm font-medium text-green-600">
-                                                A new verification link has been
-                                                sent to your email address.
+                                                {t(
+                                                    'A new verification link has been sent to your email address.',
+                                                )}
                                             </div>
                                         )}
                                     </div>
@@ -115,7 +189,7 @@ export default function Profile({
                                     disabled={processing}
                                     data-test="update-profile-button"
                                 >
-                                    Save
+                                    {t('Save')}
                                 </Button>
                             </div>
                         </>
@@ -127,12 +201,3 @@ export default function Profile({
         </>
     );
 }
-
-Profile.layout = {
-    breadcrumbs: [
-        {
-            title: 'Profile settings',
-            href: edit(),
-        },
-    ],
-};

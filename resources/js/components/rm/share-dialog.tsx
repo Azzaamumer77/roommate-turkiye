@@ -1,0 +1,128 @@
+import { Copy, Mail, QrCode, Share2 } from 'lucide-react';
+import QRCode from 'qrcode';
+import { useState } from 'react';
+import { toast } from 'sonner';
+import { Button } from '@/components/ui/button';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+} from '@/components/ui/dialog';
+import { useT } from '@/lib/i18n';
+
+// Button clicks are not proof of a share. Event tracking arrives in Phase 2.
+export function ShareDialog({ title }: { title: string }) {
+    const t = useT();
+    const [url, setUrl] = useState('');
+    const [qr, setQr] = useState('');
+
+    const link = encodeURIComponent(url);
+    const text = encodeURIComponent(title);
+    const targets = [
+        ['WhatsApp', `https://wa.me/?text=${text}%20${link}`],
+        ['Telegram', `https://t.me/share/url?url=${link}&text=${text}`],
+        ['Facebook', `https://www.facebook.com/sharer/sharer.php?u=${link}`],
+        ['X', `https://twitter.com/intent/tweet?url=${link}&text=${text}`],
+    ];
+
+    const copy = async (message: string) => {
+        try {
+            await navigator.clipboard.writeText(url);
+            toast.success(message);
+        } catch {
+            toast.error(t('share.copy_failed'));
+        }
+    };
+
+    return (
+        <Dialog
+            onOpenChange={(open) => {
+                if (open) {
+                    setUrl(window.location.href.split('?')[0]);
+                    setQr('');
+                }
+            }}
+        >
+            <DialogTrigger asChild>
+                <Button variant="outline">
+                    <Share2 aria-hidden />
+                    {t('share.button')}
+                </Button>
+            </DialogTrigger>
+            <DialogContent className="max-h-[90dvh] overflow-y-auto">
+                <DialogHeader>
+                    <DialogTitle>{t('share.title')}</DialogTitle>
+                    <DialogDescription>{title}</DialogDescription>
+                </DialogHeader>
+                <div className="grid grid-cols-2 gap-2">
+                    {targets.map(([name, href]) => (
+                        <Button key={name} variant="outline" asChild>
+                            <a
+                                href={href}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                {name}
+                            </a>
+                        </Button>
+                    ))}
+                    {/* Instagram has no web share link, so copy for pasting. */}
+                    <Button
+                        variant="outline"
+                        onClick={() => void copy(t('share.instagram_copied'))}
+                    >
+                        Instagram
+                    </Button>
+                    <Button variant="outline" asChild>
+                        <a href={`mailto:?subject=${text}&body=${link}`}>
+                            <Mail aria-hidden />
+                            {t('share.email')}
+                        </a>
+                    </Button>
+                    <Button onClick={() => void copy(t('share.copied'))}>
+                        <Copy aria-hidden />
+                        {t('share.copy')}
+                    </Button>
+                    <Button
+                        variant="secondary"
+                        onClick={() =>
+                            void QRCode.toDataURL(url, {
+                                width: 220,
+                                margin: 1,
+                            }).then(setQr)
+                        }
+                    >
+                        <QrCode aria-hidden />
+                        {t('share.qr')}
+                    </Button>
+                    {typeof navigator !== 'undefined' &&
+                        'share' in navigator && (
+                            <Button
+                                variant="secondary"
+                                className="col-span-2"
+                                onClick={() =>
+                                    void navigator
+                                        .share({ title, url })
+                                        .catch(() => undefined)
+                                }
+                            >
+                                {t('share.device')}
+                            </Button>
+                        )}
+                </div>
+                {qr && (
+                    <img
+                        src={qr}
+                        alt={t('share.qr')}
+                        className="mx-auto rounded-md bg-white p-2"
+                        width={220}
+                        height={220}
+                    />
+                )}
+            </DialogContent>
+        </Dialog>
+    );
+}

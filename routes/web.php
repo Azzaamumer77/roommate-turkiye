@@ -1,11 +1,36 @@
 <?php
 
+use App\Http\Controllers\Account\AccountController;
+use App\Http\Controllers\Public\HomeController;
+use App\Http\Controllers\Public\ListingController;
+use App\Http\Controllers\Public\LocaleController;
+use App\Http\Controllers\Public\SavedController;
+use App\Http\Controllers\Public\SearchController;
+use App\Support\Locales;
 use Illuminate\Support\Facades\Route;
 
-Route::inertia('/', 'welcome')->name('home');
+// Public pages exist once without a prefix (Turkish) and once under /{locale}.
+$public = function () {
+    Route::get('/', HomeController::class)->name('home');
+    Route::get('ilanlar', SearchController::class)->name('search');
+    Route::get('ilan/{slug}', [ListingController::class, 'show'])->name('listings.show');
+    Route::get('kaydedilenler', SavedController::class)->name('saved');
+};
+
+Route::group(['public_page' => true], $public);
+Route::group([
+    'public_page' => true,
+    'prefix' => '{locale}',
+    'as' => 'localized.',
+    'where' => ['locale' => implode('|', Locales::prefixed())],
+], $public);
+
+Route::post('locale', LocaleController::class)->middleware('throttle:30,1')->name('locale.update');
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::inertia('dashboard', 'dashboard')->name('dashboard');
+    Route::get('dashboard', [AccountController::class, 'overview'])->name('dashboard');
+    Route::get('publish', [AccountController::class, 'publish'])->name('publish');
 });
 
 require __DIR__.'/settings.php';
+require __DIR__.'/admin.php';

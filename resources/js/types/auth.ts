@@ -2,6 +2,9 @@ export type User = {
     id: number;
     name: string;
     email: string;
+    locale: string | null;
+    phone: string | null;
+    publisher_type: string | null;
     avatar?: string;
     email_verified_at: string | null;
     two_factor_enabled?: boolean;
@@ -12,6 +15,7 @@ export type User = {
 
 export type Auth = {
     user: User;
+    isStaff?: boolean;
 };
 
 export type Passkey = {

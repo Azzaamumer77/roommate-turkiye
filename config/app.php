@@ -13,7 +13,12 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'Laravel'),
+    'name' => env('APP_NAME', 'RoomMate Türkiye'),
+
+    /*
+     | While true, sample data is shown and search engines are told not to index.
+     */
+    'preview' => (bool) env('APP_PREVIEW', true),
 
     /*
     |--------------------------------------------------------------------------
