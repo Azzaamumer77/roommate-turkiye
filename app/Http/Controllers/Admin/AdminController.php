@@ -10,7 +10,7 @@ use Inertia\Response;
 
 class AdminController extends Controller
 {
-    public const PLANNED = ['publishers', 'properties', 'moderation', 'universities', 'nationalities', 'locations', 'market'];
+    public const PLANNED = ['publishers', 'properties', 'moderation', 'market'];
 
     public function overview(PreviewCatalog $catalog): Response
     {

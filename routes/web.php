@@ -4,6 +4,7 @@ use App\Http\Controllers\Account\AccountController;
 use App\Http\Controllers\Public\HomeController;
 use App\Http\Controllers\Public\ListingController;
 use App\Http\Controllers\Public\LocaleController;
+use App\Http\Controllers\Public\LocationController;
 use App\Http\Controllers\Public\SavedController;
 use App\Http\Controllers\Public\SearchController;
 use App\Support\Locales;
@@ -34,3 +35,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
 require __DIR__.'/settings.php';
 require __DIR__.'/admin.php';
+
+// Cascading location selectors.
+Route::middleware('throttle:120,1')->controller(LocationController::class)->prefix('locations')->name('locations.')->group(function () {
+    Route::get('districts', 'districts')->name('districts');
+    Route::get('neighborhoods', 'neighborhoods')->name('neighborhoods');
+});

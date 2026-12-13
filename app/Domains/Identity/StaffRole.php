@@ -14,7 +14,7 @@ enum StaffRole: string
     {
         return match ($this) {
             self::SuperAdmin, self::Admin => Permission::cases(),
-            self::Moderator => [Permission::AccessAdmin, Permission::ManageListings],
+            self::Moderator => [Permission::AccessAdmin, Permission::ManageListings, Permission::ModerateListings],
             self::Analyst => [Permission::AccessAdmin, Permission::ViewAnalytics],
         };
     }
