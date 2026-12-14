@@ -14,10 +14,7 @@ class DomainServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->bind(AggregateSuppressor::class, fn () => new AggregateSuppressor(
-            config('privacy.min_contributors'),
-            config('privacy.min_group'),
-        ));
+        $this->app->bind(AggregateSuppressor::class, fn () => new AggregateSuppressor((int) config('privacy.min_group')));
     }
 
     public function boot(): void

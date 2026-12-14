@@ -3,63 +3,42 @@
 namespace App\Domains\Occupancy;
 
 /**
- * Turns per-resident values into publishable counts without exposing individuals.
- * Only values from residents who consented may be passed in.
+ * Decides which reported figures may be published. A group smaller than the
+ * minimum is never shown, "other" is never shown, and the household total is
+ * withheld when subtracting a shown figure from it would reveal a small group.
  */
 final class AggregateSuppressor
 {
-    public function __construct(
-        private readonly int $minContributors = 3,
-        private readonly int $minGroup = 3,
-    ) {}
+    public function __construct(private readonly int $minGroup = 3) {}
 
     /**
-     * @param  list<string>  $values  one entry per consenting resident
-     * @return array{groups: list<array{key: string, count: int}>, other: int, contributors: int}|null
-     */
-    public function distribution(array $values): ?array
-    {
-        $contributors = count($values);
-
-        if ($contributors < $this->minContributors) {
-            return null;
-        }
-
-        $counts = array_count_values($values);
-        arsort($counts);
-
-        $groups = [];
-        $other = 0;
-
-        foreach ($counts as $key => $count) {
-            if ($count >= $this->minGroup) {
-                $groups[] = ['key' => (string) $key, 'count' => $count];
-            } else {
-                $other += $count;
-            }
-        }
-
-        // A lone "other" could be worked out by subtraction, so hide everything.
-        if ($groups === [] || ($other > 0 && $other < $this->minGroup)) {
-            return null;
-        }
-
-        return ['groups' => $groups, 'other' => $other, 'contributors' => $contributors];
-    }
-
-    /**
-     * Male/female split, shown only when neither side is small enough to single someone out.
+     * Each list maps a reference id to a number of residents. A person has one
+     * university and one nationality, but may speak several languages.
      *
-     * @return array{male: int, female: int}|null
+     * @param  array<int, int>  $universities
+     * @param  array<int, int>  $nationalities
+     * @param  array<int, int>  $languages
+     * @return array{total: int|null, universities: array<int, int>, nationalities: array<int, int>, languages: array<int, int>}
      */
-    public function genderSplit(int $male, int $female): ?array
+    public function publish(?int $total, array $universities, array $nationalities, array $languages): array
     {
-        foreach ([$male, $female] as $count) {
-            if ($count > 0 && $count < $this->minGroup) {
-                return null;
-            }
-        }
+        $shown = fn (array $groups): array => array_filter($groups, fn (int $count) => $count >= $this->minGroup);
+        $universities = $shown($universities);
+        $nationalities = $shown($nationalities);
+        $languages = $shown($languages);
 
-        return $male + $female >= $this->minContributors ? ['male' => $male, 'female' => $female] : null;
+        // What a visitor could get by subtracting each shown figure from the total.
+        $figures = [array_sum($universities), array_sum($nationalities), ...array_values($languages)];
+        $reveals = $total !== null && array_filter(
+            $figures,
+            fn (int $figure) => $total - $figure > 0 && $total - $figure < $this->minGroup,
+        ) !== [];
+
+        return [
+            'total' => $total !== null && $total >= $this->minGroup && ! $reveals ? $total : null,
+            'universities' => $universities,
+            'nationalities' => $nationalities,
+            'languages' => $languages,
+        ];
     }
 }

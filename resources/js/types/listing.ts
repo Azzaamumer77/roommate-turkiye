@@ -1,8 +1,4 @@
-export type Distribution = {
-    groups: { key: string; count: number }[];
-    other: number;
-    contributors: number;
-} | null;
+export type ResidentGroup = { name: string; count: number };
 
 export type Listing = {
     id: number;
@@ -39,10 +35,9 @@ export type ListingDetail = Listing & {
     amenities: string[];
     rules: string[];
     household: {
-        total: number;
-        gender_split: { male: number; female: number } | null;
-        universities: Distribution;
-        nationalities: Distribution;
-        languages: Distribution;
+        total: number | null;
+        universities: ResidentGroup[];
+        nationalities: ResidentGroup[];
+        languages: ResidentGroup[];
     };
 };

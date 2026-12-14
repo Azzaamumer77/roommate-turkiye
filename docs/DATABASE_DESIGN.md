@@ -31,13 +31,13 @@ All carry `names` (JSON, per locale), `is_active` and `data_source_id`. Rows are
 `users` gained `verified_publisher_at` and `publishing_suspended_at`.
 
 ### Residents
-`occupancies` (no name, no account link), `language_occupancy`, `consent_records`. Only consented, current residents are counted.
+`properties.residents_total`, `residents_updated_by`, `residents_updated_at`, and `property_resident_counts` (property, category university, nationality or language, reference id or null for "other", number). Counts only; no record describes a person. Migration `2026_12_14_000003` added up the earlier individual records and removed `occupancies`, `language_occupancy` and `consent_records`. Its rollback does not rebuild them.
 
 ### Differences from the proposal
 - Money is decimal, not integer kuruş.
 - URLs use the numeric listing id with a readable slug; there is no `public_id`.
 - No soft deletes: listings and properties have `archived_at`.
-- Residents are recorded by the publisher with a consent confirmation. The proposal had residents enter their own details. Nationality is not encrypted. Both need a decision before launch.
+- Residents are not recorded individually: the publisher reports counts. This replaces the resident invitations, consents and verification in Part 2.
 - No media, favourites, questionnaire or market tables yet.
 
 ---

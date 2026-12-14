@@ -2,11 +2,14 @@ import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import { Checks, SelectField, TextField } from '@/components/rm/form';
 import { LocationSelect } from '@/components/rm/location-select';
 import type { Option } from '@/components/rm/location-select';
-import { Residents, Rooms } from '@/components/rm/property-units';
-import type { Resident, Room } from '@/components/rm/property-units';
+import { Rooms } from '@/components/rm/property-units';
+import type { Room } from '@/components/rm/property-units';
+import { ResidentRows } from '@/components/rm/residents-field';
+import type { ResidentRow } from '@/components/rm/residents-field';
 import { Container, Field, Panel, Textarea } from '@/components/rm/ui';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
+import { useFormat } from '@/lib/format';
 import { useT } from '@/lib/i18n';
 
 type Property = {
@@ -31,7 +34,11 @@ type Property = {
     house_rules: number[];
     universities: number[];
     rooms: Room[];
-    residents: Resident[];
+    residents_total: number | null;
+    resident_universities: ResidentRow[];
+    resident_nationalities: ResidentRow[];
+    resident_languages: ResidentRow[];
+    residents_updated: { name: string | null; date: string } | null;
 };
 
 type Props = {
@@ -54,6 +61,7 @@ const text = (value: string | number | null | undefined) =>
 
 export default function PropertyForm({ property, options }: Props) {
     const t = useT();
+    const format = useFormat();
     const { errors: pageErrors } = usePage().props;
     const form = useForm({
         title: property?.title ?? '',
@@ -77,6 +85,10 @@ export default function PropertyForm({ property, options }: Props) {
         amenities: property?.amenities ?? [],
         house_rules: property?.house_rules ?? [],
         universities: property?.universities ?? [],
+        residents_total: text(property?.residents_total),
+        resident_universities: property?.resident_universities ?? [],
+        resident_nationalities: property?.resident_nationalities ?? [],
+        resident_languages: property?.resident_languages ?? [],
     });
     const { data, setData, errors } = form;
 
@@ -294,6 +306,71 @@ export default function PropertyForm({ property, options }: Props) {
                                 onChange={(v) => setData('universities', v)}
                             />
                         </div>
+                        <section className="grid gap-4 border-t pt-4 sm:col-span-3">
+                            <div>
+                                <h2 className="text-lg font-semibold">
+                                    {t('household.title')}
+                                </h2>
+                                <p className="text-sm text-muted-foreground">
+                                    {t('manage.residents_help')}
+                                </p>
+                                {property?.residents_updated && (
+                                    <p className="text-xs text-muted-foreground">
+                                        {t('manage.residents_updated', {
+                                            name:
+                                                property.residents_updated
+                                                    .name ?? '—',
+                                            date: format.date(
+                                                property.residents_updated.date,
+                                            ),
+                                        })}
+                                    </p>
+                                )}
+                            </div>
+                            <TextField
+                                label={t('manage.residents_total')}
+                                type="number"
+                                inputMode="numeric"
+                                min={0}
+                                max={200}
+                                value={data.residents_total}
+                                onChange={(v) => setData('residents_total', v)}
+                                error={errors.residents_total}
+                            />
+                            <ResidentRows
+                                field="resident_universities"
+                                label={t('filter.university')}
+                                addLabel={t('manage.add_university')}
+                                options={options.universities}
+                                rows={data.resident_universities}
+                                onChange={(v) =>
+                                    setData('resident_universities', v)
+                                }
+                                errors={errors as Record<string, string>}
+                            />
+                            <ResidentRows
+                                field="resident_nationalities"
+                                label={t('household.nationalities')}
+                                addLabel={t('manage.add_nationality')}
+                                options={options.nationalities}
+                                rows={data.resident_nationalities}
+                                onChange={(v) =>
+                                    setData('resident_nationalities', v)
+                                }
+                                errors={errors as Record<string, string>}
+                            />
+                            <ResidentRows
+                                field="resident_languages"
+                                label={t('household.languages')}
+                                addLabel={t('manage.add_language')}
+                                options={options.languages}
+                                rows={data.resident_languages}
+                                onChange={(v) =>
+                                    setData('resident_languages', v)
+                                }
+                                errors={errors as Record<string, string>}
+                            />
+                        </section>
                         <Button
                             className="sm:col-span-3"
                             disabled={form.processing}
@@ -309,14 +386,6 @@ export default function PropertyForm({ property, options }: Props) {
                             propertyId={property.id}
                             rooms={property.rooms}
                             amenities={options.roomAmenities}
-                        />
-                        <Residents
-                            propertyId={property.id}
-                            residents={property.residents}
-                            rooms={property.rooms}
-                            universities={options.universities}
-                            nationalities={options.nationalities}
-                            languages={options.languages}
                         />
                     </>
                 )}

@@ -43,8 +43,7 @@ class UnitController extends Controller
     public function destroyRoom(Room $room): RedirectResponse
     {
         Gate::authorize('update', $room->property);
-        $this->assertUnused(DB::table('listings')->where('room_id', $room->id)->exists()
-            || DB::table('occupancies')->where('room_id', $room->id)->exists());
+        $this->assertUnused(DB::table('listings')->where('room_id', $room->id)->exists());
         $room->delete();
 
         return back();
@@ -77,8 +76,7 @@ class UnitController extends Controller
     public function destroyBed(Bed $bed): RedirectResponse
     {
         Gate::authorize('update', $bed->room->property);
-        $this->assertUnused(DB::table('listings')->where('bed_id', $bed->id)->exists()
-            || DB::table('occupancies')->where('bed_id', $bed->id)->exists());
+        $this->assertUnused(DB::table('listings')->where('bed_id', $bed->id)->exists());
         $bed->delete();
 
         return back();

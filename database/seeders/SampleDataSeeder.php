@@ -5,7 +5,6 @@ namespace Database\Seeders;
 use App\Domains\Listing\ListingStatus;
 use App\Domains\Listing\ListingWorkflow;
 use App\Domains\Listing\Models\Listing;
-use App\Domains\Occupancy\OccupancyRegistrar;
 use App\Domains\Property\Models\Property;
 use App\Domains\Reference\Models\Amenity;
 use App\Domains\Reference\Models\District;
@@ -43,7 +42,7 @@ class SampleDataSeeder extends Seeder
         'apartment|agent|06|Çankaya|Bahçelievler|28000|56000|28000|0|0|any|Orta Doğu Teknik Üniversitesi||tr|Ankaray yakınında 2+1 daire',
     ];
 
-    public function run(ListingWorkflow $workflow, OccupancyRegistrar $registrar): void
+    public function run(ListingWorkflow $workflow): void
     {
         if (app()->isProduction()) {
             throw new RuntimeException('Sample data must not be loaded in production.');
@@ -122,15 +121,42 @@ class SampleDataSeeder extends Seeder
             $workflow->transition($listing, ListingStatus::Approved);
             $workflow->transition($listing, ListingStatus::Published);
 
-            foreach ($residentList as $resident) {
-                [$sex, $uni, $nationality] = explode(':', $resident);
-                $registrar->register($property, [
-                    'gender' => $sex === 'f' ? 'female' : 'male',
-                    'university_id' => University::query()->where('name', 'like', "$uni%")->value('id'),
-                    'nationality_id' => Nationality::query()->where('code', $nationality)->value('id'),
-                    'starts_on' => now()->subMonths(3)->toDateString(),
-                ], [(int) Language::query()->where('code', 'tr')->value('id')], true, null);
+            if ($residentList !== []) {
+                $this->residents($property, $residentList);
             }
         }
+    }
+
+    /**
+     * Adds the made-up residents up into the counts a publisher would report.
+     *
+     * @param  list<string>  $residents  "gender:university:nationality"
+     */
+    private function residents(Property $property, array $residents): void
+    {
+        $universities = [];
+        $nationalities = [];
+        foreach ($residents as $resident) {
+            [, $university, $nationality] = explode(':', $resident);
+            $universities[] = (int) University::query()->where('name', 'like', "$university%")->value('id');
+            $nationalities[] = (int) Nationality::query()->where('code', $nationality)->value('id');
+        }
+        $groups = [
+            'university' => array_count_values($universities),
+            'nationality' => array_count_values($nationalities),
+            'language' => [(int) Language::query()->where('code', 'tr')->value('id') => count($residents)],
+        ];
+
+        foreach ($groups as $category => $counts) {
+            foreach ($counts as $id => $count) {
+                $property->residentCounts()->create(['category' => $category, 'reference_id' => $id, 'residents' => $count]);
+            }
+        }
+
+        $property->forceFill([
+            'residents_total' => count($residents),
+            'residents_updated_by' => $property->owner_id,
+            'residents_updated_at' => now(),
+        ])->save();
     }
 }

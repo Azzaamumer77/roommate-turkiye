@@ -37,9 +37,9 @@ it('does not reveal a suppressed university through search or the listing', func
     $marmara = University::where('name', 'like', 'Marmara%')->value('id');
     $kadikoy = District::where('name', 'Kadıköy')->value('id');
 
-    // Two residents there attend Marmara or have no publishable group.
+    // No university there has three residents.
     $this->get(listingUrl(sampleListing('shared_room', 'Kadıköy')))->assertInertia(
-        fn (Page $page) => $page->where('listing.household.universities', null)->where('listing.household.gender_split', null),
+        fn (Page $page) => $page->where('listing.household.universities', []),
     );
 
     // The publisher marked Marmara as nearby, so it may still be found.
@@ -50,12 +50,12 @@ it('does not reveal a suppressed university through search or the listing', func
 
 it('shows published household groups by name', function () {
     $this->get(listingUrl(sampleListing('private_room', 'Sarıyer'), '/en'))->assertInertia(
-        fn (Page $page) => $page->where('listing.household.universities.groups.0.count', 3)
-            ->where('listing.household.nationalities.contributors', 6),
+        fn (Page $page) => $page->where('listing.household.universities.0.count', 3)
+            ->where('listing.household.nationalities.0.count', 3),
     );
 });
 
-it('never sends residents or street addresses to the browser', function () {
+it('never sends street addresses to the browser', function () {
     $listing = sampleListing('private_room', 'Sarıyer');
     $listing->property->update(['address' => 'Secret Street 1', 'latitude' => 41.0851234, 'longitude' => 29.0561234]);
 

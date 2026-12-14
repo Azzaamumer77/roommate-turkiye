@@ -81,7 +81,6 @@ final class ListingPresenter
             'rules' => $property->houseRules->map(fn (ReferenceModel $r) => $r->label())->values(),
             'household' => [
                 'total' => $summary['total'],
-                'gender_split' => $summary['gender_split'],
                 'universities' => $this->named($summary['universities'], University::class),
                 'nationalities' => $this->named($summary['nationalities'], Nationality::class),
                 'languages' => $this->named($summary['languages'], Language::class),
@@ -108,24 +107,23 @@ final class ListingPresenter
     }
 
     /**
-     * Replaces reference ids in a suppressed distribution with names.
+     * Replaces reference ids in the published groups with names.
      *
-     * @param  array{groups: list<array{key: string, count: int}>, other: int, contributors: int}|null  $distribution
+     * @param  array<int, int>  $groups
      * @param  class-string<ReferenceModel>  $model
-     * @return array{groups: list<array{key: string, count: int}>, other: int, contributors: int}|null
+     * @return list<array{name: string, count: int}>
      */
-    private function named(?array $distribution, string $model): ?array
+    private function named(array $groups, string $model): array
     {
-        if ($distribution === null) {
-            return null;
+        $rows = $model::query()->whereKey(array_keys($groups))->get()->keyBy('id');
+        $named = [];
+
+        foreach ($groups as $id => $count) {
+            if (isset($rows[$id])) {
+                $named[] = ['name' => $rows[$id]->label(), 'count' => $count];
+            }
         }
 
-        $rows = $model::query()->whereKey(array_column($distribution['groups'], 'key'))->get()->keyBy('id');
-        $distribution['groups'] = array_map(
-            fn (array $group) => ['key' => $rows[(int) $group['key']]->label(), 'count' => $group['count']],
-            $distribution['groups'],
-        );
-
-        return $distribution;
+        return $named;
     }
 }

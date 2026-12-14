@@ -2,7 +2,6 @@
 
 use App\Http\Controllers\Account\AccountController;
 use App\Http\Controllers\Account\ListingController as MyListingController;
-use App\Http\Controllers\Account\OccupancyController;
 use App\Http\Controllers\Account\PropertyController;
 use App\Http\Controllers\Account\UnitController;
 use App\Http\Controllers\Public\EventController;
@@ -66,11 +65,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('rooms/{room}/beds', 'storeBed')->name('beds.store');
             Route::patch('beds/{bed}', 'updateBed')->name('beds.update');
             Route::delete('beds/{bed}', 'destroyBed')->name('beds.destroy');
-        });
-        Route::controller(OccupancyController::class)->group(function () {
-            Route::post('properties/{property}/residents', 'store')->name('residents.store');
-            Route::patch('residents/{occupancy}/end', 'end')->name('residents.end');
-            Route::patch('residents/{occupancy}/withdraw', 'withdraw')->name('residents.withdraw');
         });
     });
 });

@@ -11,7 +11,7 @@ import { recordRecent } from '@/hooks/use-saved';
 import { useFormat } from '@/lib/format';
 import { usePublicPath, useT } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
-import type { Distribution, ListingDetail } from '@/types/listing';
+import type { ListingDetail } from '@/types/listing';
 
 type Props = { listing: ListingDetail; isPublic: boolean };
 
@@ -34,42 +34,16 @@ export default function ListingPage({ listing, isPublic }: Props) {
 
     const point = `${listing.lat},${listing.lng}`;
 
-    const distribution = (heading: string, data: Distribution) => (
-        <div className="grid content-start gap-3">
-            <h3 className="font-semibold">{t(heading)}</h3>
-            {data ? (
-                <>
-                    <Bars
-                        format={(count) => t('household.residents', { count })}
-                        rows={[
-                            ...data.groups.map((g) => ({
-                                label: g.key,
-                                value: g.count,
-                            })),
-                            ...(data.other
-                                ? [
-                                      {
-                                          label: t('household.other'),
-                                          value: data.other,
-                                      },
-                                  ]
-                                : []),
-                        ]}
-                    />
-                    <p className="text-xs text-muted-foreground">
-                        {t('household.based_on', {
-                            count: data.contributors,
-                            total: household.total,
-                        })}
-                    </p>
-                </>
-            ) : (
-                <p className="text-sm text-muted-foreground">
-                    {t('household.hidden')}
-                </p>
-            )}
-        </div>
-    );
+    const reported = [
+        ...(household.total !== null
+            ? [t('household.total', { count: household.total })]
+            : []),
+        ...household.universities.map((g) => t('household.from_university', g)),
+        ...household.nationalities.map((g) =>
+            t('household.from_nationality', g),
+        ),
+        ...household.languages.map((g) => t('household.speaking', g)),
+    ];
 
     const facts = [
         ['listing.rent', format.money(listing.rent)],
@@ -200,11 +174,6 @@ export default function ListingPage({ listing, isPublic }: Props) {
                             </h2>
                             <div className="flex flex-wrap gap-2">
                                 <Chip>
-                                    {t('household.total', {
-                                        count: household.total,
-                                    })}
-                                </Chip>
-                                <Chip>
                                     {t('household.free_rooms', {
                                         count: listing.free_rooms,
                                     })}
@@ -214,34 +183,23 @@ export default function ListingPage({ listing, isPublic }: Props) {
                                         count: listing.free_beds,
                                     })}
                                 </Chip>
-                                {household.gender_split && (
-                                    <Chip>
-                                        {t(
-                                            'household.split',
-                                            household.gender_split,
-                                        )}
-                                    </Chip>
-                                )}
                             </div>
-                            {household.total > 0 && (
-                                <div className="grid gap-6 sm:grid-cols-2">
-                                    {distribution(
-                                        'household.universities',
-                                        household.universities,
-                                    )}
-                                    {distribution(
-                                        'household.nationalities',
-                                        household.nationalities,
-                                    )}
+                            {reported.length > 0 && (
+                                <div className="grid gap-2">
+                                    <p className="text-xs font-medium text-muted-foreground">
+                                        {t('household.reported')}
+                                    </p>
+                                    <ul className="grid gap-2 sm:grid-cols-2">
+                                        {reported.map((line) => (
+                                            <li
+                                                key={line}
+                                                className="rounded-lg border p-3 text-sm"
+                                            >
+                                                {line}
+                                            </li>
+                                        ))}
+                                    </ul>
                                 </div>
-                            )}
-                            {household.languages && (
-                                <p className="text-sm text-muted-foreground">
-                                    {t('household.languages')}:{' '}
-                                    {household.languages.groups
-                                        .map((g) => g.key)
-                                        .join(' · ')}
-                                </p>
                             )}
                         </Panel>
 
@@ -268,10 +226,13 @@ export default function ListingPage({ listing, isPublic }: Props) {
                             </Panel>
                         )}
 
-                        <Panel className="grid gap-6 sm:grid-cols-2">
-                            {tags('listing.amenities', listing.amenities)}
-                            {tags('listing.rules', listing.rules)}
-                        </Panel>
+                        {listing.amenities.length + listing.rules.length >
+                            0 && (
+                            <Panel className="grid gap-6 sm:grid-cols-2">
+                                {tags('listing.amenities', listing.amenities)}
+                                {tags('listing.rules', listing.rules)}
+                            </Panel>
+                        )}
 
                         <Panel className="grid gap-3">
                             <h2 className="text-lg font-semibold">

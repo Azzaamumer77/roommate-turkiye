@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Account;
 
 use App\Domains\Listing\ListingStatus;
 use App\Domains\Listing\ListingWorkflow;
+use App\Domains\Occupancy\Models\ResidentCount;
 use App\Domains\Property\Models\Bed;
 use App\Domains\Property\Models\Property;
 use App\Domains\Property\Models\Room;
@@ -33,6 +34,7 @@ class PropertyController extends Controller
             $property->owner_id = $request->user()->id;
             $property->save();
             $this->syncRelated($property, $request);
+            $this->saveResidents($property, $request);
 
             return $property;
         });
@@ -44,7 +46,10 @@ class PropertyController extends Controller
     {
         Gate::authorize('update', $property);
         $property->load(['rooms.beds', 'rooms.amenities', 'amenities', 'houseRules', 'universities']);
-        $residents = $property->occupancies()->with(['consents', 'university', 'nationality'])->latest('id')->get();
+        $property->load(['residentCounts' => fn ($query) => $query->orderBy('id'), 'residentsUpdatedBy']);
+        $reported = fn (string $category) => $property->residentCounts->where('category', $category)
+            ->map(fn (ResidentCount $row) => ['id' => (string) ($row->reference_id ?? 'other'), 'count' => (string) $row->residents])
+            ->values();
 
         return Inertia::render('account/property-form', [
             'property' => [
@@ -57,16 +62,14 @@ class PropertyController extends Controller
                     'amenities' => $room->amenities->pluck('id'),
                     'beds' => $room->beds->map(fn (Bed $bed) => $bed->only(['id', 'label', 'bed_type', 'bunk_position', 'is_available', 'occupancy_status'])),
                 ]),
-                'residents' => $residents->map(fn ($o) => [
-                    'id' => $o->id,
-                    'bed_id' => $o->bed_id,
-                    'gender' => $o->gender,
-                    'university' => $o->university?->label(),
-                    'nationality' => $o->nationality?->label(),
-                    'starts_on' => $o->starts_on->toDateString(),
-                    'ends_on' => $o->ends_on?->toDateString(),
-                    'consented' => $o->consents->contains(fn ($c) => $c->withdrawn_at === null),
-                ]),
+                'residents_total' => $property->residents_total,
+                'resident_universities' => $reported('university'),
+                'resident_nationalities' => $reported('nationality'),
+                'resident_languages' => $reported('language'),
+                'residents_updated' => $property->residents_updated_at === null ? null : [
+                    'name' => $property->residentsUpdatedBy?->name,
+                    'date' => $property->residents_updated_at->toDateString(),
+                ],
             ],
             'options' => $this->options(),
         ]);
@@ -81,6 +84,7 @@ class PropertyController extends Controller
             $moved = $property->isDirty(['province_id', 'district_id', 'neighborhood_id', 'neighborhood_name']);
             $property->save();
             $this->syncRelated($property, $request);
+            $this->saveResidents($property, $request);
 
             // A home that moved must be looked at again.
             if ($moved) {
@@ -99,6 +103,37 @@ class PropertyController extends Controller
         $property->amenities()->sync($request->validated('amenities', []));
         $property->houseRules()->sync($request->validated('house_rules', []));
         $property->universities()->sync($request->validated('universities', []));
+    }
+
+    /** Stores the reported figures, noting who changed them and when. */
+    private function saveResidents(Property $property, PropertyRequest $request): void
+    {
+        // A request without the section leaves the figures as they are.
+        if (! $request->has('residents_total')) {
+            return;
+        }
+
+        $total = $request->validated('residents_total');
+        $total = $total === null ? null : (int) $total;
+        $rows = $request->residentRows();
+        $key = fn (?string $category, ?int $id, int $count) => "$category:$id:$count";
+        $before = $property->residentCounts()->get()
+            ->map(fn (ResidentCount $row) => $key($row->category, $row->reference_id, $row->residents))
+            ->sort()->values()->all();
+        $after = collect($rows)->map(fn (array $row) => $key($row['category'], $row['reference_id'], $row['residents']))
+            ->sort()->values()->all();
+
+        if ($before === $after && $property->residents_total === $total) {
+            return;
+        }
+
+        $property->residentCounts()->delete();
+        $property->residentCounts()->createMany($rows);
+        $property->forceFill([
+            'residents_total' => $total,
+            'residents_updated_by' => $request->user()->id,
+            'residents_updated_at' => now(),
+        ])->save();
     }
 
     /** @return array<string, mixed> */

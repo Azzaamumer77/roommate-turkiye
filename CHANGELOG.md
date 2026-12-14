@@ -1,5 +1,21 @@
 # Changelog
 
+## Publisher-reported resident statistics (2026-12-14)
+
+### Added
+
+- "People Living Here" on the property form, with counts by university, nationality and language.
+- Public display labelled as reported by the publisher, with complementary suppression of the total.
+
+### Changed
+
+- Home page privacy text no longer says resident information is consented.
+- Saved resident rows keep the order they were entered in.
+
+### Removed
+
+- Individual resident records, consent and withdrawal, the publisher's resident screens, and the public gender split (it came from individual records).
+
 ## Phase 2 (2026-12-14)
 
 ### Added

@@ -3,7 +3,7 @@
 namespace App\Domains\Property\Models;
 
 use App\Domains\Listing\Models\Listing;
-use App\Domains\Occupancy\Models\Occupancy;
+use App\Domains\Occupancy\Models\ResidentCount;
 use App\Domains\Reference\Models\Amenity;
 use App\Domains\Reference\Models\District;
 use App\Domains\Reference\Models\HouseRule;
@@ -12,6 +12,7 @@ use App\Domains\Reference\Models\PropertyType;
 use App\Domains\Reference\Models\Province;
 use App\Domains\Reference\Models\University;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Database\Factories\PropertyFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -24,13 +25,15 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  *
  * @property int $id
  * @property int $owner_id
+ * @property int|null $residents_total
+ * @property CarbonImmutable|null $residents_updated_at
  */
 class Property extends Model
 {
     /** @use HasFactory<PropertyFactory> */
     use HasFactory;
 
-    protected $guarded = ['id', 'owner_id', 'is_sample', 'archived_at'];
+    protected $guarded = ['id', 'owner_id', 'is_sample', 'archived_at', 'residents_total', 'residents_updated_by', 'residents_updated_at'];
 
     protected static function newFactory(): PropertyFactory
     {
@@ -40,7 +43,7 @@ class Property extends Model
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['is_sample' => 'boolean', 'archived_at' => 'datetime'];
+        return ['is_sample' => 'boolean', 'archived_at' => 'datetime', 'residents_total' => 'integer', 'residents_updated_at' => 'immutable_datetime'];
     }
 
     public function neighborhoodLabel(): ?string
@@ -90,10 +93,16 @@ class Property extends Model
         return $this->hasMany(Listing::class);
     }
 
-    /** @return HasMany<Occupancy, $this> */
-    public function occupancies(): HasMany
+    /** @return HasMany<ResidentCount, $this> */
+    public function residentCounts(): HasMany
     {
-        return $this->hasMany(Occupancy::class);
+        return $this->hasMany(ResidentCount::class);
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function residentsUpdatedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'residents_updated_by');
     }
 
     /** @return BelongsToMany<Amenity, $this> */

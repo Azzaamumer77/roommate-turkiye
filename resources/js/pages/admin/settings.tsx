@@ -4,7 +4,7 @@ import { useT } from '@/lib/i18n';
 
 type Props = {
     locales: string[];
-    privacy: { min_contributors: number; min_group: number };
+    privacy: { min_group: number };
 };
 
 export default function Settings({ locales, privacy }: Props) {
@@ -29,11 +29,6 @@ export default function Settings({ locales, privacy }: Props) {
                 <h2 className="text-base font-semibold">
                     {t('admin.privacy_rules')}
                 </h2>
-                <p>
-                    {t('admin.min_contributors', {
-                        count: privacy.min_contributors,
-                    })}
-                </p>
                 <p>{t('admin.min_group', { count: privacy.min_group })}</p>
             </Panel>
         </>

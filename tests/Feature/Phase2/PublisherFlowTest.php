@@ -3,7 +3,6 @@
 use App\Domains\Listing\ListingStatus;
 use App\Domains\Listing\ListingWorkflow;
 use App\Domains\Listing\Models\Listing;
-use App\Domains\Occupancy\Models\Occupancy;
 use App\Domains\Property\Models\Bed;
 use App\Domains\Property\Models\Property;
 use App\Domains\Property\Models\Room;
@@ -134,7 +133,6 @@ test('nobody can touch another publisher’s property or listing', function () {
     $this->post("/my/properties/{$property->id}/rooms", [])->assertForbidden();
     $this->post("/my/rooms/{$room->id}/beds", [])->assertForbidden();
     $this->delete("/my/beds/{$bed->id}")->assertForbidden();
-    $this->post("/my/properties/{$property->id}/residents", [])->assertForbidden();
     $this->get("/my/listings/{$listing->id}/edit")->assertForbidden();
     $this->patch("/my/listings/{$listing->id}", listingInput($property))->assertForbidden();
     $this->post("/my/listings/{$listing->id}/status", ['to' => 'submitted'])->assertForbidden();
@@ -166,20 +164,4 @@ test('browsing does not use up the report limit', function () {
     }
 
     $this->post("/listings/{$listing->id}/report", ['reason' => 'other'])->assertRedirect();
-});
-
-test('a publisher records a resident, then withdraws consent and ends the stay', function () {
-    $property = Property::factory()->create(['owner_id' => $this->owner->id]);
-    $bed = Bed::factory()->for(Room::factory()->for($property)->create())->create();
-
-    $this->actingAs($this->owner)->post("/my/properties/{$property->id}/residents", [
-        'bed_id' => $bed->id, 'gender' => 'female', 'starts_on' => now()->subMonth()->toDateString(), 'consent' => true,
-    ])->assertSessionHasNoErrors()->assertRedirect();
-    $resident = Occupancy::firstOrFail();
-
-    $this->patch("/my/residents/{$resident->id}/withdraw")->assertRedirect();
-    $this->patch("/my/residents/{$resident->id}/end")->assertRedirect();
-    expect($resident->refresh()->ends_on)->not->toBeNull();
-
-    $this->actingAs(user())->patch("/my/residents/{$resident->id}/end")->assertForbidden();
 });

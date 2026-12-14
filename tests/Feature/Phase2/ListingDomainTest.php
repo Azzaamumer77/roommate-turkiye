@@ -5,8 +5,6 @@ use App\Domains\Listing\ListingRuleViolation;
 use App\Domains\Listing\ListingStatus;
 use App\Domains\Listing\ListingWorkflow;
 use App\Domains\Listing\Models\Listing;
-use App\Domains\Occupancy\HouseholdSummary;
-use App\Domains\Occupancy\OccupancyRegistrar;
 use App\Domains\Property\Models\Bed;
 use App\Domains\Property\Models\Property;
 use App\Domains\Property\Models\Room;
@@ -118,36 +116,4 @@ test('policies keep publishers to their own listings and staff from moderating t
 
     $listing->publisher_id = $moderator->id;
     expect($moderator->can('moderate', $listing))->toBeFalse();
-});
-
-test('a bed cannot have two residents over the same dates', function () {
-    $registrar = app(OccupancyRegistrar::class);
-    $stay = ['bed_id' => $this->bedA->id, 'starts_on' => now()->subMonth()->toDateString()];
-    $first = $registrar->register($this->property, $stay, [], false, null);
-
-    expect($this->bedA->refresh()->occupancy_status)->toBe('occupied')
-        ->and(fn () => $registrar->register($this->property, $stay, [], false, null))->toThrow(ListingRuleViolation::class, 'bed_occupied');
-
-    $registrar->end($first);
-    expect($this->bedA->refresh()->occupancy_status)->toBe('vacant');
-});
-
-test('only consenting current residents are counted and groups under three are hidden', function () {
-    $registrar = app(OccupancyRegistrar::class);
-    $add = fn (string $gender, bool $consent) => $registrar->register(
-        $this->property, ['gender' => $gender, 'starts_on' => now()->subMonth()->toDateString()], [], $consent, null,
-    );
-    $summary = fn () => app(HouseholdSummary::class)->of($this->property);
-
-    $add('female', true);
-    $add('female', true);
-    expect($summary()['gender_split'])->toBeNull();
-
-    $third = $add('female', true);
-    $add('male', false);
-    expect($summary()['gender_split'])->toBe(['male' => 0, 'female' => 3])
-        ->and($summary()['total'])->toBe(4);
-
-    $registrar->withdrawConsent($third);
-    expect($summary()['gender_split'])->toBeNull();
 });

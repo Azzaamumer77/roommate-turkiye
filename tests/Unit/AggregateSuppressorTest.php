@@ -2,25 +2,32 @@
 
 use App\Domains\Occupancy\AggregateSuppressor;
 
-$suppressor = fn () => new AggregateSuppressor(3, 2);
+$publish = fn (?int $total, array $universities = [], array $nationalities = [], array $languages = []) => (new AggregateSuppressor(3))
+    ->publish($total, $universities, $nationalities, $languages);
 
-it('hides a breakdown with too few consenting residents', function () use ($suppressor) {
-    expect($suppressor()->distribution(['koc', 'koc']))->toBeNull();
+it('never shows a group smaller than three', function () use ($publish) {
+    $result = $publish(10, [1 => 4, 2 => 2, 3 => 1], [7 => 2], [9 => 1]);
+
+    expect($result['universities'])->toBe([1 => 4])
+        ->and($result['nationalities'])->toBe([])
+        ->and($result['languages'])->toBe([]);
 });
 
-it('never names a group of one', function () use ($suppressor) {
-    $result = $suppressor()->distribution(['koc', 'koc', 'ege', 'ytu']);
-
-    expect($result['groups'])->toBe([['key' => 'koc', 'count' => 2]])
-        ->and($result['other'])->toBe(2);
+it('withholds the total when subtraction would reveal a small group', function () use ($publish) {
+    // 8 residents, 7 of them in shown universities: one person could be singled out.
+    expect($publish(8, [1 => 4, 2 => 3])['total'])->toBeNull()
+        ->and($publish(8, [], [1 => 6])['total'])->toBeNull()
+        ->and($publish(8, [], [], [1 => 7])['total'])->toBeNull();
 });
 
-it('hides everything when one person could be found by subtraction', function () use ($suppressor) {
-    expect($suppressor()->distribution(['koc', 'koc', 'koc', 'ege']))->toBeNull();
+it('shows the total when every difference is nothing or at least three', function () use ($publish) {
+    expect($publish(7, [1 => 4, 2 => 3])['total'])->toBe(7)
+        ->and($publish(10, [1 => 4, 2 => 3])['total'])->toBe(10)
+        ->and($publish(8, [1 => 2, 2 => 2])['total'])->toBe(8);
 });
 
-it('hides the gender split when one side is a single person', function () use ($suppressor) {
-    expect($suppressor()->genderSplit(1, 4))->toBeNull()
-        ->and($suppressor()->genderSplit(0, 4))->toBe(['male' => 0, 'female' => 4])
-        ->and($suppressor()->genderSplit(2, 2))->toBe(['male' => 2, 'female' => 2]);
+it('does not show a household of one or two', function () use ($publish) {
+    expect($publish(2)['total'])->toBeNull()
+        ->and($publish(null, [1 => 3])['total'])->toBeNull()
+        ->and($publish(3)['total'])->toBe(3);
 });

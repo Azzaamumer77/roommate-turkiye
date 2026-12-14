@@ -4,7 +4,7 @@ namespace App\Domains\Listing;
 
 use App\Domains\Listing\Models\Listing;
 use App\Domains\Occupancy\HouseholdSummary;
-use App\Domains\Occupancy\Models\Occupancy;
+use App\Domains\Occupancy\Models\ResidentCount;
 use App\Domains\Property\Models\Property;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
@@ -68,25 +68,21 @@ final class ListingSearch
 
     /**
      * Homes the publisher marked as near the university, or where enough
-     * consenting residents attend it for that to be public already. A search
+     * residents are reported to attend it for that to be public already. A search
      * can therefore never reveal a suppressed university.
      *
      * @param  Builder<Listing>  $query
      */
     private function university(Builder $query, int $universityId): void
     {
-        $candidates = Occupancy::query()->current()->consented()
-            ->where('university_id', $universityId)
-            ->groupBy('property_id')
-            ->havingRaw('count(*) >= ?', [(int) config('privacy.min_group')])
+        $candidates = ResidentCount::query()
+            ->where('category', 'university')
+            ->where('reference_id', $universityId)
+            ->where('residents', '>=', (int) config('privacy.min_group'))
             ->pluck('property_id');
 
         $published = Property::query()->whereKey($candidates)->get()
-            ->filter(fn (Property $property) => in_array(
-                (string) $universityId,
-                array_column($this->household->of($property)['universities']['groups'] ?? [], 'key'),
-                true,
-            ))
+            ->filter(fn (Property $property) => isset($this->household->of($property)['universities'][$universityId]))
             ->pluck('id');
 
         $query->where(fn (Builder $q) => $q

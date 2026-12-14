@@ -1,6 +1,6 @@
 # Development Roadmap
 
-Status: **Phase 1 complete, Phase 2 awaiting approval** (2026-12-13)
+Status: **Phases 1 and 2 complete; Phase 3 not started** (2026-12-14)
 
 | Phase | Content | Depends on |
 |---|---|---|
@@ -8,7 +8,7 @@ Status: **Phase 1 complete, Phase 2 awaiting approval** (2026-12-13)
 | 1 | Foundation, six languages, design system, public, account and admin interface | done, see PHASE_1.md |
 | 2 | Reference data (locations, universities, nationalities), properties and listings, publishing, moderation, event and price-history capture | 1, newer PHP, dataset sources |
 | 3 | Media pipeline, Google Maps, database search, favorites, contact requests, sharing | 2, storage and Maps accounts |
-| 4 | Resident invitations, consent, university verification, aggregates | 2 |
+| 4 | Resident invitations and consent: dropped. Publisher-reported counts were built instead. University verification not planned | |
 | 5 | Lifestyle questionnaire and compatibility | 4 |
 | 6 | Analytics dashboards and market statistics | 2 history |
 | Launch gate | Company, legal review, notices, security review, backups | before any public launch |

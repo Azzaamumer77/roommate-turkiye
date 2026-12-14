@@ -107,7 +107,7 @@ class MarketplaceController extends Controller
     public function properties(Request $request): Response
     {
         $archived = $request->query('status') === 'archived';
-        $query = Property::query()->with(['owner', 'district', 'province', 'type'])->withCount('listings', 'rooms')
+        $query = Property::query()->with(['owner', 'district', 'province', 'type', 'residentsUpdatedBy'])->withCount('listings', 'rooms')
             ->when($archived, fn (Builder $q) => $q->whereNotNull('archived_at'), fn (Builder $q) => $q->whereNull('archived_at'))
             ->latest('id');
         $this->search($query, $request, ['title'], 'owner');
@@ -115,7 +115,13 @@ class MarketplaceController extends Controller
         return $this->render($request, 'properties', $query->paginate(self::PER_PAGE)->withQueryString(), fn (Property $p) => [
             'id' => $p->id,
             'title' => $p->title,
-            'details' => [$p->type?->label(), $p->district->label().', '.$p->province->label(), $p->owner->name],
+            'details' => [
+                $p->type?->label(), $p->district->label().', '.$p->province->label(), $p->owner->name,
+                $p->residents_total === null ? null : strtr(__('ui')['household.total'], [':count' => (string) $p->residents_total]),
+                $p->residents_updated_at === null ? null : strtr(__('ui')['manage.residents_updated'], [
+                    ':name' => $p->residentsUpdatedBy->name ?? '—', ':date' => $p->residents_updated_at->toDateString(),
+                ]),
+            ],
             'badges' => $p->is_sample ? ['listing.sample'] : [],
             'links' => $p->archived_at === null ? [['label' => 'manage.edit', 'url' => "/my/properties/{$p->id}/edit"]] : [],
             'actions' => $p->archived_at === null
