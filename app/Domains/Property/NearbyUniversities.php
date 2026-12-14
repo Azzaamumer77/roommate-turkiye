@@ -28,6 +28,11 @@ final class NearbyUniversities
         $lng = $property->public_longitude;
         $rows = [];
 
+        $enabled = (bool) config('maps.university_distances');
+        if (! $enabled) {
+            $lat = $lng = null;
+        }
+
         if ($lat !== null && $lng !== null) {
             $nearest = University::query()->active()->whereNotNull('latitude')->whereNotNull('longitude')->get()
                 ->map(fn (University $u) => [$u, self::km((float) $lat, (float) $lng, (float) $u->latitude, (float) $u->longitude)])

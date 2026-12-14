@@ -2,6 +2,8 @@
 
 namespace App\Domains\Messaging;
 
+use App\Domains\Analytics\EventName;
+use App\Domains\Analytics\EventRecorder;
 use App\Domains\Listing\Models\Listing;
 use App\Domains\Messaging\Models\Inquiry;
 use App\Domains\Notify\Notifier;
@@ -36,6 +38,8 @@ final class Inquiries
                 'phone_on_whatsapp' => ! empty($data['phone']) && ! empty($data['phone_on_whatsapp']),
             ]);
         });
+
+        app(EventRecorder::class)->record(EventName::ContactRequested, $listing->id, ['type' => $data['type']]);
 
         $this->notifier->send($listing->publisher, 'inquiry_received', "/my/inquiries/{$inquiry->id}", ['listing' => $listing->title]);
 

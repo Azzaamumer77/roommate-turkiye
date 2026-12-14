@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Route;
 
 $can = fn (Permission $permission) => 'permission:'.$permission->value;
 
-Route::middleware(['auth', 'verified', $can(Permission::AccessAdmin)])
+Route::middleware(['auth', 'verified', $can(Permission::AccessAdmin), 'staff.2fa'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () use ($can) {

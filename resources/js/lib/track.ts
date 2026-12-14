@@ -4,7 +4,8 @@ export function track(
         | 'listing_favorited'
         | 'share_clicked'
         | 'link_copied'
-        | 'contact_clicked',
+        | 'contact_clicked'
+        | 'phone_clicked',
     listing: number,
     channel?: string,
 ) {

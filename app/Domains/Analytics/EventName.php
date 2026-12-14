@@ -4,6 +4,10 @@ namespace App\Domains\Analytics;
 
 enum EventName: string
 {
+    case PageViewed = 'page_viewed';
+    case UserRegistered = 'user_registered';
+    case ContactRequested = 'contact_requested';
+    case PhoneClicked = 'phone_clicked';
     case ListingViewed = 'listing_viewed';
     case ListingFavorited = 'listing_favorited';
     case SearchPerformed = 'search_performed';
@@ -18,6 +22,6 @@ enum EventName: string
     /** @return list<self> events a browser may report; the rest are recorded by the server */
     public static function fromBrowser(): array
     {
-        return [self::ListingFavorited, self::ShareClicked, self::LinkCopied, self::ContactClicked];
+        return [self::ListingFavorited, self::ShareClicked, self::LinkCopied, self::ContactClicked, self::PhoneClicked];
     }
 }

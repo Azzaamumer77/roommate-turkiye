@@ -156,10 +156,11 @@ class MarketplaceController extends Controller
             ->when($status === 'suspended', fn (Builder $q) => $q->whereNotNull('publishing_suspended_at'))
             ->when($status === 'verified', fn (Builder $q) => $q->whereNotNull('verified_publisher_at'))
             ->latest('id');
-        $this->search($query, $request, ['name', 'email']);
+        $seesEmail = $request->user()->can(Permission::ViewUsers->value);
+        $this->search($query, $request, $seesEmail ? ['name', 'email'] : ['name']);
         $mayModerate = $request->user()->can(Permission::ModerateListings->value);
 
-        return $this->render($request, 'publishers', $query->paginate(self::PER_PAGE)->withQueryString(), function (User $u) use ($request, $mayModerate) {
+        return $this->render($request, 'publishers', $query->paginate(self::PER_PAGE)->withQueryString(), function (User $u) use ($request, $mayModerate, $seesEmail) {
             $url = "/admin/publishers/{$u->id}";
             $actions = ! $mayModerate || $u->id === $request->user()->id ? [] : [
                 $u->verified_publisher_at === null
@@ -173,7 +174,7 @@ class MarketplaceController extends Controller
             return [
                 'id' => $u->id,
                 'title' => $u->name,
-                'details' => [$u->email, $u->publisher_type === null ? null : __('ui')['publisher.'.$u->publisher_type]],
+                'details' => [$seesEmail ? $u->email : null, $u->publisher_type === null ? null : __('ui')['publisher.'.$u->publisher_type]],
                 'badges' => array_values(array_filter([
                     $u->verified_publisher_at !== null ? 'admin.verified_publisher' : null,
                     $u->publishing_suspended_at !== null ? 'status.suspended' : null,

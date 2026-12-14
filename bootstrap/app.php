@@ -3,7 +3,10 @@
 use App\Domains\Listing\ListingRuleViolation;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\RequireStaffTwoFactor;
+use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
+use App\Http\Middleware\ThrottleSensitiveRoutes;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -20,9 +23,17 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
 
-        $middleware->alias(['permission' => PermissionMiddleware::class]);
+        $middleware->alias([
+            'permission' => PermissionMiddleware::class,
+            'staff.2fa' => RequireStaffTwoFactor::class,
+        ]);
+
+        $middleware->append(SecurityHeaders::class);
+        // Outside local development, only the APP_URL host is answered to.
+        $middleware->trustHosts();
 
         $middleware->web(append: [
+            ThrottleSensitiveRoutes::class,
             SetLocale::class,
             HandleAppearance::class,
             HandleInertiaRequests::class,

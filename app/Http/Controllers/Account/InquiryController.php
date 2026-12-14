@@ -84,6 +84,7 @@ class InquiryController extends Controller
             'inquiry' => [
                 'id' => $inquiry->id,
                 'listing' => [
+                    'id' => $inquiry->listing_id,
                     'title' => $inquiry->listing->title,
                     'url' => $inquiry->listing->isVisible()
                         ? Locales::path('/ilan/'.$this->presenter->slug($inquiry->listing), app()->getLocale())

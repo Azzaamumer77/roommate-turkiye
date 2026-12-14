@@ -16,14 +16,15 @@ use App\Http\Controllers\Public\LocationController;
 use App\Http\Controllers\Public\MediaController;
 use App\Http\Controllers\Public\SavedController;
 use App\Http\Controllers\Public\SearchController;
+use App\Http\Middleware\RecordPageView;
 use App\Support\Locales;
 use Illuminate\Support\Facades\Route;
 
 // Public pages exist once without a prefix (Turkish) and once under /{locale}.
 $public = function () {
-    Route::get('/', HomeController::class)->name('home');
-    Route::get('ilanlar', SearchController::class)->name('search');
-    Route::get('ilan/{slug}', [ListingController::class, 'show'])->name('listings.show');
+    Route::get('/', HomeController::class)->name('home')->middleware(RecordPageView::class);
+    Route::get('ilanlar', SearchController::class)->name('search')->middleware(RecordPageView::class);
+    Route::get('ilan/{slug}', [ListingController::class, 'show'])->name('listings.show')->middleware(RecordPageView::class);
     Route::get('kaydedilenler', SavedController::class)->name('saved');
 };
 

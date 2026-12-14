@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Domains\Analytics\UsageReport;
 use App\Domains\Listing\ListingStatus;
 use App\Domains\Listing\Models\Listing;
 use App\Domains\Listing\Models\ListingReport;
@@ -49,9 +50,9 @@ class AdminController extends Controller
         ]);
     }
 
-    public function analytics(): Response
+    public function analytics(UsageReport $report): Response
     {
-        return Inertia::render('admin/analytics');
+        return Inertia::render('admin/analytics', $report->lastDays(30));
     }
 
     public function settings(): Response

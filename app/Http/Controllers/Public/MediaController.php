@@ -24,10 +24,18 @@ class MediaController extends Controller
         abort_unless($public || $this->mayReview($request->user(), $photo), 404);
         abort_unless($photos->disk()->exists($photo->path($variant)), 404);
 
+        // A photo never changes under its address, so a matching tag needs no body.
+        $etag = '"'.$photo->uuid.'-'.$variant.'"';
+        $cache = $public ? 'public, max-age=3600' : 'private, no-store';
+        if ($public && in_array($etag, $request->getETags(), true)) {
+            return response('', 304, ['ETag' => $etag, 'Cache-Control' => $cache]);
+        }
+
         return $photos->disk()->response($photo->path($variant), "$variant.webp", [
+            'ETag' => $etag,
             'Content-Type' => 'image/webp',
             'X-Content-Type-Options' => 'nosniff',
-            'Cache-Control' => $public ? 'public, max-age=3600' : 'private, no-store',
+            'Cache-Control' => $cache,
         ]);
     }
 

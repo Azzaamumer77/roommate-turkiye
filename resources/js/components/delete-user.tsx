@@ -52,9 +52,7 @@ export default function DeleteUser() {
                             {t('Are you sure you want to delete your account?')}
                         </DialogTitle>
                         <DialogDescription>
-                            {t(
-                                'Once your account is deleted, all of its resources and data will also be permanently deleted. Please enter your password to confirm you would like to permanently delete your account.',
-                            )}
+                            {t('account.delete_explanation')}
                         </DialogDescription>
 
                         <Form

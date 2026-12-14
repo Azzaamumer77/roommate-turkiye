@@ -12,10 +12,11 @@ import {
 import { Button } from '@/components/ui/button';
 import { useFormat } from '@/lib/format';
 import { useT } from '@/lib/i18n';
+import { track } from '@/lib/track';
 
 type Inquiry = {
     id: number;
-    listing: { title: string; url: string | null };
+    listing: { id: number; title: string; url: string | null };
     role: 'publisher' | 'seeker' | 'staff';
     name: string;
     type: string;
@@ -97,6 +98,9 @@ export default function InquiryPage({ inquiry }: { inquiry: Inquiry }) {
                             <a
                                 dir="ltr"
                                 className="underline"
+                                onClick={() =>
+                                    track('phone_clicked', inquiry.listing.id)
+                                }
                                 href={`tel:${inquiry.phone.replace(/[^+\d]/g, '')}`}
                             >
                                 {inquiry.phone}

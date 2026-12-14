@@ -11,4 +11,7 @@ return [
 
     // Extra credit the provider requires. OpenStreetMap is always credited.
     'attribution' => env('MAP_ATTRIBUTION'),
+
+    // The university positions have only passed automated checks (docs/UNIVERSITY_COORDINATES.md).
+    'university_distances' => (bool) env('MAP_UNIVERSITY_DISTANCES', true),
 ];

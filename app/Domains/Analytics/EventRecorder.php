@@ -13,6 +13,11 @@ final class EventRecorder
     /** @param  array<string, mixed>  $properties */
     public function record(EventName $name, ?int $listingId = null, array $properties = []): void
     {
+        // Obvious crawlers are not counted as visitors.
+        if (preg_match('/bot|crawl|spider|slurp|preview|facebookexternalhit/i', (string) request()->userAgent()) === 1) {
+            return;
+        }
+
         $session = request()->hasSession() ? request()->session()->getId() : null;
 
         DB::table('events')->insert([
