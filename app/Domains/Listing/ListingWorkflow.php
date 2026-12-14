@@ -5,6 +5,7 @@ namespace App\Domains\Listing;
 use App\Domains\Analytics\EventName;
 use App\Domains\Analytics\EventRecorder;
 use App\Domains\Listing\Models\Listing;
+use App\Domains\Notify\Notifier;
 use App\Domains\Property\Models\Bed;
 use App\Domains\Property\Models\Property;
 use App\Domains\Property\Models\Room;
@@ -19,7 +20,7 @@ use Illuminate\Support\Facades\DB;
  */
 final class ListingWorkflow
 {
-    public function __construct(private readonly EventRecorder $events) {}
+    public function __construct(private readonly EventRecorder $events, private readonly Notifier $notifier) {}
 
     public function transition(Listing $listing, ListingStatus $to, ?User $actor = null, ?string $reason = null): Listing
     {
@@ -64,6 +65,14 @@ final class ListingWorkflow
                 $this->events->record(EventName::ListingPublished, $listing->id);
             }
 
+            if ($actor !== null && $actor->id !== $listing->publisher_id) {
+                match ($to) {
+                    ListingStatus::Approved => $this->tell($listing, 'listing_approved'),
+                    ListingStatus::Rejected => $this->tell($listing, 'listing_rejected', ['reason' => $reason ?? '—']),
+                    default => null,
+                };
+            }
+
             return $listing;
         });
     }
@@ -76,6 +85,7 @@ final class ListingWorkflow
             $listing->save();
             $this->release($listing);
             $this->history($listing, $listing->status, $listing->status, $actor, $reason ?? 'suspended');
+            $this->tell($listing, 'listing_suspended');
 
             return $listing;
         });
@@ -92,6 +102,7 @@ final class ListingWorkflow
             }
             $listing->save();
             $this->history($listing, $from, $listing->status, $actor, 'unsuspended');
+            $this->tell($listing, 'listing_unsuspended');
 
             return $listing;
         });
@@ -107,6 +118,12 @@ final class ListingWorkflow
 
             return $listing;
         });
+    }
+
+    /** @param  array<string, string>  $params */
+    private function tell(Listing $listing, string $kind, array $params = []): void
+    {
+        $this->notifier->send($listing->publisher, $kind, '/my/listings', ['listing' => $listing->title, ...$params]);
     }
 
     /** Unit keys a listing covers: its bed, else its room's beds, else every unit of the property.

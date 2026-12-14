@@ -7,6 +7,7 @@ use App\Domains\Analytics\EventRecorder;
 use App\Domains\Listing\ListingPresenter;
 use App\Domains\Listing\Models\Listing;
 use App\Domains\Listing\Models\ListingReport;
+use App\Domains\Notify\Notifier;
 use App\Http\Controllers\Controller;
 use App\Support\Locales;
 use App\Support\Seo;
@@ -43,7 +44,11 @@ class ListingController extends Controller
         $title = __('ui')['category.'.$data['category']].' · '.$data['neighborhood'].', '.$data['district'];
         $price = number_format((float) $listing->rent, 0, ',', '.').' TL';
 
-        return Inertia::render('public/listing', ['listing' => $data, 'isPublic' => $visible])
+        return Inertia::render('public/listing', [
+            'listing' => $data,
+            'isPublic' => $visible,
+            'ownListing' => $request->user()?->id === $listing->publisher_id,
+        ])
             ->withViewData('seo', Seo::page($path, $title.' · '.$price, $data['description'], $data['images'][0]['large'] ?? null));
     }
 
@@ -51,6 +56,7 @@ class ListingController extends Controller
     {
         abort_unless($listing->isVisible(), 404);
 
+        $first = ! $listing->reports()->where('status', 'open')->exists();
         $listing->reports()->create([
             ...$request->validate([
                 'reason' => ['required', Rule::in(ListingReport::REASONS)],
@@ -58,6 +64,11 @@ class ListingController extends Controller
             ]),
             'reporter_id' => $request->user()?->id,
         ]);
+
+        // Staff are told once per listing, however many people report it.
+        if ($first) {
+            app(Notifier::class)->moderators('listing_reported', ['listing' => $listing->title]);
+        }
 
         return back();
     }

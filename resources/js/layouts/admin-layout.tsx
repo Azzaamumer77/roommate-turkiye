@@ -12,6 +12,7 @@ const sections = [
     'properties',
     'listings',
     'moderation',
+    'inquiries',
     'universities',
     'nationalities',
     'locations',
@@ -23,7 +24,7 @@ const sections = [
 export default function AdminLayout({ children }: PropsWithChildren) {
     const t = useT();
     const { dir } = useLocale();
-    const { url } = usePage();
+    const { url, props } = usePage();
     const current = url.split('?')[0].split('/')[2] ?? 'overview';
 
     return (
@@ -40,26 +41,32 @@ export default function AdminLayout({ children }: PropsWithChildren) {
                         aria-label={t('admin.title')}
                         className="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-col lg:overflow-visible"
                     >
-                        {sections.map((section) => (
-                            <Link
-                                key={section}
-                                href={
-                                    section === 'overview'
-                                        ? '/admin'
-                                        : `/admin/${section}`
-                                }
-                                aria-current={
-                                    current === section ? 'page' : undefined
-                                }
-                                className={cn(
-                                    'shrink-0 rounded-md px-3 py-2 text-sm font-medium whitespace-nowrap hover:bg-accent',
-                                    current === section &&
-                                        'bg-primary text-primary-foreground hover:bg-primary',
-                                )}
-                            >
-                                {t(`admin.${section}`)}
-                            </Link>
-                        ))}
+                        {sections
+                            .filter(
+                                (section) =>
+                                    section !== 'inquiries' ||
+                                    props.auth.canSupport,
+                            )
+                            .map((section) => (
+                                <Link
+                                    key={section}
+                                    href={
+                                        section === 'overview'
+                                            ? '/admin'
+                                            : `/admin/${section}`
+                                    }
+                                    aria-current={
+                                        current === section ? 'page' : undefined
+                                    }
+                                    className={cn(
+                                        'shrink-0 rounded-md px-3 py-2 text-sm font-medium whitespace-nowrap hover:bg-accent',
+                                        current === section &&
+                                            'bg-primary text-primary-foreground hover:bg-primary',
+                                    )}
+                                >
+                                    {t(`admin.${section}`)}
+                                </Link>
+                            ))}
                     </nav>
                 </aside>
                 <div className="min-w-0">

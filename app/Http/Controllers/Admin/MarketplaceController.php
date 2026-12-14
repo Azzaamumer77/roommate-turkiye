@@ -8,6 +8,9 @@ use App\Domains\Listing\ListingStatus;
 use App\Domains\Listing\ListingWorkflow;
 use App\Domains\Listing\Models\Listing;
 use App\Domains\Listing\Models\ListingReport;
+use App\Domains\Messaging\Models\Inquiry;
+use App\Domains\Messaging\Models\UserReport;
+use App\Domains\Notify\Notifier;
 use App\Domains\Property\Models\Property;
 use App\Http\Controllers\Controller;
 use App\Models\User;
@@ -30,7 +33,7 @@ class MarketplaceController extends Controller
 {
     private const PER_PAGE = 25;
 
-    public function __construct(private readonly ListingPresenter $presenter) {}
+    public function __construct(private readonly ListingPresenter $presenter, private readonly Notifier $notifier) {}
 
     public function listings(Request $request): Response
     {
@@ -72,7 +75,7 @@ class MarketplaceController extends Controller
                 ] : [],
             ]);
 
-        return $this->render($request, 'moderation', $queue, fn (Listing $l) => $this->listingRow($request, $l), [], array_values($reports->all()));
+        return $this->render($request, 'moderation', $queue, fn (Listing $l) => $this->listingRow($request, $l), [], [...array_values($reports->all()), ...$this->userReports($request)]);
     }
 
     public function moderate(Request $request, Listing $listing, string $action, ListingWorkflow $workflow): RedirectResponse
@@ -193,8 +196,70 @@ class MarketplaceController extends Controller
             default => abort(404),
         };
         $user->forceFill($change)->save();
+        $this->notifier->send($user, 'publisher_'.$action, '/my/listings');
 
         return back();
+    }
+
+    /**
+     * Reports about people, raised from an inquiry.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function userReports(Request $request): array
+    {
+        $may = $request->user()->can(Permission::ModerateListings->value);
+
+        return array_values(UserReport::query()->with('reported')->where('status', 'open')->oldest()->limit(50)->get()
+            ->map(fn (UserReport $r) => [
+                'id' => $r->id,
+                'title' => $r->reported->name,
+                'details' => [__('ui')['report.user_'.$r->reason], $r->details, $r->created_at?->toDateString()],
+                'badges' => $r->reported->messaging_suspended_at !== null ? ['admin.messaging_suspended'] : [],
+                'links' => [['label' => 'admin.view', 'url' => "/my/inquiries/{$r->inquiry_id}"]],
+                'actions' => ! $may || $r->reported_id === $request->user()->id ? [] : [
+                    $r->reported->messaging_suspended_at === null
+                        ? ['label' => 'admin.suspend_messaging', 'url' => "/admin/messaging/{$r->reported_id}/suspend", 'confirm' => true]
+                        : ['label' => 'admin.restore_messaging', 'url' => "/admin/messaging/{$r->reported_id}/restore"],
+                    ['label' => 'admin.resolve', 'url' => "/admin/user-reports/{$r->id}", 'data' => ['status' => 'resolved']],
+                    ['label' => 'admin.dismiss', 'url' => "/admin/user-reports/{$r->id}", 'data' => ['status' => 'dismissed']],
+                ],
+            ])->all());
+    }
+
+    public function userReport(Request $request, UserReport $report): RedirectResponse
+    {
+        abort_if($report->reported_id === $request->user()->id, 403);
+        $data = $request->validate(['status' => ['required', Rule::in(['resolved', 'dismissed'])]]);
+        $report->update([...$data, 'handled_by' => $request->user()->id, 'handled_at' => now()]);
+
+        return back();
+    }
+
+    public function messaging(Request $request, User $user, string $action): RedirectResponse
+    {
+        abort_if($user->id === $request->user()->id, 403);
+        $user->forceFill(['messaging_suspended_at' => $action === 'suspend' ? now() : null])->save();
+
+        return back();
+    }
+
+    /** Read-only list for support. */
+    public function inquiries(Request $request): Response
+    {
+        $status = $request->query('status');
+        $query = Inquiry::query()->with(['listing', 'seeker', 'publisher'])->latest('id')
+            ->when(in_array($status, Inquiry::STATUSES, true), fn (Builder $q) => $q->where('status', $status));
+        $this->search($query, $request, ['message'], 'seeker');
+
+        return $this->render($request, 'inquiries', $query->paginate(self::PER_PAGE)->withQueryString(), fn (Inquiry $i) => [
+            'id' => $i->id,
+            'title' => $i->listing->title,
+            'details' => [$i->seeker->name.' → '.$i->publisher->name, $i->created_at->toDateString()],
+            'badges' => ["status.{$i->status}"],
+            'links' => [['label' => 'admin.view', 'url' => "/my/inquiries/{$i->id}"]],
+            'actions' => [],
+        ], Inquiry::STATUSES);
     }
 
     /** @return array<string, mixed> */

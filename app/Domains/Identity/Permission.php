@@ -11,4 +11,5 @@ enum Permission: string
     case ManageReference = 'reference.manage';
     case ModerateListings = 'listings.moderate';
     case ManageSettings = 'settings.manage';
+    case SupportInquiries = 'inquiries.support';
 }

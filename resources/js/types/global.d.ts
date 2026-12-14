@@ -11,6 +11,7 @@ declare module '@inertiajs/core' {
         sharedPageProps: {
             name: string;
             preview: boolean;
+            unread: number;
             translations: Record<string, string>;
             locale: {
                 current: string;

@@ -16,6 +16,7 @@ export type User = {
 export type Auth = {
     user: User;
     isStaff?: boolean;
+    canSupport?: boolean;
 };
 
 export type Passkey = {

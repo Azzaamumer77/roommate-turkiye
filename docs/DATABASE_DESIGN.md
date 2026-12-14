@@ -36,6 +36,9 @@ All carry `names` (JSON, per locale), `is_active` and `data_source_id`. Rows are
 ### Photos
 `property_photos` (uuid, property, uploader, position, width, height, bytes). The lowest position is the cover. Files are on the `media` disk; see [MEDIA.md](MEDIA.md).
 
+### Contact and notifications
+`inquiries`, `inquiry_replies`, `user_blocks`, `user_reports`, Laravel's `notifications`, and `users.messaging_suspended_at`. See [CONTACT.md](CONTACT.md).
+
 ### Differences from the proposal
 - Money is decimal, not integer kuruş.
 - URLs use the numeric listing id with a readable slug; there is no `public_id`.

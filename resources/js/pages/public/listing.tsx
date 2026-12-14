@@ -13,7 +13,11 @@ import { useFormat } from '@/lib/format';
 import { usePublicPath, useT } from '@/lib/i18n';
 import type { ListingDetail } from '@/types/listing';
 
-type Props = { listing: ListingDetail; isPublic: boolean };
+type Props = {
+    listing: ListingDetail;
+    isPublic: boolean;
+    ownListing: boolean;
+};
 
 const nearby = [
     ['universities', 'üniversite'],
@@ -22,7 +26,7 @@ const nearby = [
     ['hospitals', 'hastane'],
 ];
 
-export default function ListingPage({ listing, isPublic }: Props) {
+export default function ListingPage({ listing, isPublic, ownListing }: Props) {
     const t = useT();
     const format = useFormat();
     const path = usePublicPath();
@@ -267,6 +271,8 @@ export default function ListingPage({ listing, isPublic }: Props) {
                             <ContactDialog
                                 className="w-full"
                                 listingId={listing.id}
+                                ownListing={ownListing}
+                                isPublic={isPublic}
                             />
                             <p className="flex gap-2 text-xs text-muted-foreground">
                                 <ShieldAlert

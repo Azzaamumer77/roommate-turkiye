@@ -1,5 +1,5 @@
 import { Head, Link, usePage } from '@inertiajs/react';
-import { Heart, Plus, Settings, ShieldCheck } from 'lucide-react';
+import { Heart, Inbox, Plus, Settings, ShieldCheck } from 'lucide-react';
 import { Container } from '@/components/rm/ui';
 import { Button } from '@/components/ui/button';
 import { usePublicPath, useT } from '@/lib/i18n';
@@ -21,6 +21,12 @@ export default function Overview() {
                         <Link href="/settings/profile">
                             <Settings aria-hidden />
                             {t('account.profile')}
+                        </Link>
+                    </Button>
+                    <Button variant="outline" asChild>
+                        <Link href="/my/inbox">
+                            <Inbox aria-hidden />
+                            {t('inquiry.inbox')}
                         </Link>
                     </Button>
                     <Button variant="outline" asChild>

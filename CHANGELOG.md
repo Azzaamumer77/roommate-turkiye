@@ -1,5 +1,17 @@
 # Changelog
 
+## Phase 3B: contact requests and notifications (2026-12-14)
+
+### Added
+
+- Contact form on listings, publisher inbox, replies and statuses.
+- In-app notifications with a header bell; email for inquiries, replies and moderation results (log driver locally).
+- Blocking, reporting people and suspending their messaging.
+
+### Changed
+
+- The preview-only contact form was replaced.
+
 ## Phase 3A: property photos (2026-12-14)
 
 ### Added

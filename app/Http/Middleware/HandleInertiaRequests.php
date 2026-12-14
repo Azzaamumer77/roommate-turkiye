@@ -43,7 +43,9 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user(),
                 'isStaff' => (bool) $request->user()?->checkPermissionTo(Permission::AccessAdmin->value),
+                'canSupport' => (bool) $request->user()?->checkPermissionTo(Permission::SupportInquiries->value),
             ],
+            'unread' => fn () => $request->user()?->unreadNotifications()->count() ?? 0,
             'locale' => fn () => [
                 'current' => app()->getLocale(),
                 'dir' => Locales::direction(app()->getLocale()),

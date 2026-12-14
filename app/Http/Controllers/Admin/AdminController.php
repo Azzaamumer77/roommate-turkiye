@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Domains\Listing\ListingStatus;
 use App\Domains\Listing\Models\Listing;
 use App\Domains\Listing\Models\ListingReport;
+use App\Domains\Messaging\Models\UserReport;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Inertia\Inertia;
@@ -21,7 +22,7 @@ class AdminController extends Controller
                 'users' => User::count(),
                 'published' => Listing::query()->visible()->count(),
                 'pending' => Listing::query()->where('status', ListingStatus::Submitted->value)->whereNull('archived_at')->count(),
-                'reports' => ListingReport::query()->where('status', 'open')->count(),
+                'reports' => ListingReport::query()->where('status', 'open')->count() + UserReport::query()->where('status', 'open')->count(),
             ],
             'latest' => Listing::query()->visible()->with(['type', 'property.district'])->latest('published_at')->limit(5)->get()
                 ->map(fn (Listing $l) => ['label' => $l->type->label().' · '.$l->property->district->label(), 'value' => (float) $l->rent]),

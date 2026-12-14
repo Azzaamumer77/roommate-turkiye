@@ -25,7 +25,10 @@ Route::middleware(['auth', 'verified', $can(Permission::AccessAdmin)])
         Route::middleware($can(Permission::ModerateListings))->controller(MarketplaceController::class)->group(function () {
             Route::post('publishers/{user}/{action}', 'publisher')->whereIn('action', ['verify', 'unverify', 'suspend', 'unsuspend'])->name('publishers.action');
             Route::post('reports/{report}', 'report')->name('reports.update');
+            Route::post('user-reports/{report}', 'userReport')->name('user-reports.update');
+            Route::post('messaging/{user}/{action}', 'messaging')->whereIn('action', ['suspend', 'restore'])->name('messaging');
         });
+        Route::get('inquiries', [MarketplaceController::class, 'inquiries'])->middleware($can(Permission::SupportInquiries))->name('inquiries');
         Route::get('analytics', [AdminController::class, 'analytics'])->middleware($can(Permission::ViewAnalytics))->name('analytics');
         Route::get('settings', [AdminController::class, 'settings'])->middleware($can(Permission::ManageSettings))->name('settings');
         Route::middleware($can(Permission::ManageReference))->controller(ReferenceController::class)->group(function () {

@@ -1,6 +1,6 @@
 import { Link, usePage } from '@inertiajs/react';
 import { DirectionProvider } from '@radix-ui/react-direction';
-import { Heart, Menu, Plus, Search, User } from 'lucide-react';
+import { Bell, Heart, Menu, Plus, Search, User } from 'lucide-react';
 import type { PropsWithChildren } from 'react';
 import { useState } from 'react';
 import { LanguageSwitcher, Logo } from '@/components/rm/brand';
@@ -19,7 +19,7 @@ export default function PublicLayout({ children }: PropsWithChildren) {
     const t = useT();
     const path = usePublicPath();
     const { dir } = useLocale();
-    const { auth, preview } = usePage().props;
+    const { auth, preview, unread } = usePage().props;
     const [open, setOpen] = useState(false);
 
     const links = [
@@ -73,6 +73,33 @@ export default function PublicLayout({ children }: PropsWithChildren) {
                         </nav>
                         <div className="flex items-center gap-2">
                             <LanguageSwitcher />
+                            {auth.user && (
+                                <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    className="relative"
+                                    asChild
+                                >
+                                    <Link
+                                        href="/notifications"
+                                        aria-label={
+                                            unread
+                                                ? `${t('notify.title')} (${unread})`
+                                                : t('notify.title')
+                                        }
+                                    >
+                                        <Bell aria-hidden />
+                                        {unread > 0 && (
+                                            <span
+                                                aria-hidden
+                                                className="absolute -end-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-highlight px-1 text-[10px] font-bold text-highlight-foreground"
+                                            >
+                                                {unread > 9 ? '9+' : unread}
+                                            </span>
+                                        )}
+                                    </Link>
+                                </Button>
+                            )}
                             <div className="hidden lg:block">{publish}</div>
                             <Sheet open={open} onOpenChange={setOpen}>
                                 <SheetTrigger asChild>

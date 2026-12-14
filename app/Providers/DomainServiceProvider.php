@@ -3,8 +3,10 @@
 namespace App\Providers;
 
 use App\Domains\Listing\Models\Listing;
+use App\Domains\Messaging\Models\Inquiry;
 use App\Domains\Occupancy\AggregateSuppressor;
 use App\Domains\Property\Models\Property;
+use App\Policies\InquiryPolicy;
 use App\Policies\ListingPolicy;
 use App\Policies\PropertyPolicy;
 use Illuminate\Support\Facades\Gate;
@@ -21,5 +23,6 @@ class DomainServiceProvider extends ServiceProvider
     {
         Gate::policy(Property::class, PropertyPolicy::class);
         Gate::policy(Listing::class, ListingPolicy::class);
+        Gate::policy(Inquiry::class, InquiryPolicy::class);
     }
 }
