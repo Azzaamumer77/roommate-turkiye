@@ -2,7 +2,10 @@
 
 use App\Domains\Identity\StaffRole;
 use App\Domains\Listing\ListingPresenter;
+use App\Domains\Listing\ListingStatus;
+use App\Domains\Listing\ListingWorkflow;
 use App\Domains\Listing\Models\Listing;
+use App\Domains\Property\Models\Property;
 use App\Domains\Reference\ImportReferenceData;
 use App\Models\User;
 use Database\Seeders\SampleDataSeeder;
@@ -41,4 +44,15 @@ function sampleListing(string $type, string $district): Listing
 function listingUrl(Listing $listing, string $prefix = ''): string
 {
     return $prefix.'/ilan/'.app(ListingPresenter::class)->slug($listing);
+}
+
+function publishedFlat(User $publisher): Listing
+{
+    $property = Property::factory()->create(['owner_id' => $publisher->id]);
+    $listing = Listing::factory()->for($property)->create(['publisher_id' => $publisher->id]);
+    foreach ([ListingStatus::Submitted, ListingStatus::Approved, ListingStatus::Published] as $status) {
+        app(ListingWorkflow::class)->transition($listing, $status);
+    }
+
+    return $listing;
 }

@@ -120,7 +120,7 @@ class InquiryController extends Controller
     {
         Gate::authorize('respond', $inquiry);
         $data = $request->validate(['status' => ['required', Rule::in(Inquiry::STATUSES)]]);
-        $inquiry->update($data);
+        $this->inquiries->setStatus($inquiry, $data['status']);
 
         // Marking it new while staying on the page would mark it read again.
         return $data['status'] === 'new' ? to_route('my.inbox') : back();

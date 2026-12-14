@@ -9,13 +9,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * @property int $id
- * @property int $inquiry_id
- * @property int $reported_id
+ * @property int|null $inquiry_id
+ * @property int|null $reported_id
  * @property string $reason
  * @property string|null $details
  * @property string $status
  * @property CarbonImmutable|null $created_at
- * @property User $reported
+ * @property User|null $reported
  */
 class UserReport extends Model
 {

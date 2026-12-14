@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Notifications\QueuedResetPassword;
+use App\Notifications\QueuedVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Contracts\Translation\HasLocalePreference;
@@ -39,6 +41,16 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, HasRoles, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
+
+    public function sendEmailVerificationNotification(): void
+    {
+        $this->notify((new QueuedVerifyEmail)->locale($this->locale ?? app()->getLocale()));
+    }
+
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify((new QueuedResetPassword($token))->locale($this->locale ?? app()->getLocale()));
+    }
 
     public function preferredLocale(): ?string
     {

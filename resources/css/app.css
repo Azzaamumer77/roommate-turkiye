@@ -175,3 +175,10 @@ html[lang='ur'] :is(button, select, input, [data-slot='button']) {
     height: auto;
     min-height: 2.5rem;
 }
+
+/* Map controls are icon buttons of a fixed size in every script. */
+html[lang] .maplibregl-ctrl-group button {
+    height: 29px;
+    min-height: 29px;
+    line-height: 1;
+}

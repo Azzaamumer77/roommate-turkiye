@@ -7,7 +7,6 @@ use App\Domains\Listing\Models\Listing;
 use App\Domains\Messaging\Models\Inquiry;
 use App\Domains\Messaging\Models\UserReport;
 use App\Domains\Notify\SiteNotification;
-use App\Domains\Property\Models\Property;
 use App\Models\User;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Support\Facades\File;
@@ -20,17 +19,6 @@ beforeEach(function () {
     $this->seeker = user(['name' => 'Sam Seeker', 'email' => 'private-seeker@example.com']);
     $this->listing = publishedFlat($this->publisher);
 });
-
-function publishedFlat(User $publisher): Listing
-{
-    $property = Property::factory()->create(['owner_id' => $publisher->id]);
-    $listing = Listing::factory()->for($property)->create(['publisher_id' => $publisher->id]);
-    foreach ([ListingStatus::Submitted, ListingStatus::Approved, ListingStatus::Published] as $status) {
-        app(ListingWorkflow::class)->transition($listing, $status);
-    }
-
-    return $listing;
-}
 
 /** @return array<string, mixed> */
 function question(array $change = []): array

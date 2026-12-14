@@ -1,5 +1,34 @@
 # Changelog
 
+## Phase 3C: open-source maps (2026-12-14)
+
+### Added
+
+- MapLibre maps: publisher pin picker, approximate area on listings, map view in search.
+- Straight-line university distances; coordinates for 144 of 232 universities.
+
+### Changed
+
+- Public locations are now a stored grid-square point instead of rounded private coordinates.
+
+### Removed
+
+- The placeholder pin diagram in search.
+
+## Phase 3B finalisation (2026-12-14)
+
+### Changed
+
+- All email is queued with retries and failed-job handling.
+
+### Added
+
+- Configurable inquiry and report retention with a cleanup command, off by default.
+
+### Fixed
+
+- A malformed saved-listings request caused a server error.
+
 ## Phase 3B: contact requests and notifications (2026-12-14)
 
 ### Added

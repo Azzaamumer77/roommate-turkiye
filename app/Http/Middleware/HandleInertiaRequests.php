@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Domains\Identity\Permission;
+use App\Domains\Property\PublicLocation;
 use App\Support\Locales;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -55,6 +56,14 @@ class HandleInertiaRequests extends Middleware
                 ),
             ],
             'translations' => fn () => trans('ui'),
+            'map' => fn () => [
+                'style' => config('maps.style_url'),
+                'tiles' => config('maps.tile_url'),
+                'attribution' => config('maps.attribution'),
+                'cellLat' => PublicLocation::CELL_LAT,
+                'cellLng' => PublicLocation::CELL_LNG,
+                'radius' => PublicLocation::RADIUS_METRES,
+            ],
             'preview' => (bool) config('app.preview'),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];

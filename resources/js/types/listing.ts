@@ -12,8 +12,10 @@ export type Listing = {
     province_id: number;
     district: string;
     neighborhood: string;
-    lat: number;
-    lng: number;
+    /** An approximate public point, never the home itself. */
+    lat: number | null;
+    lng: number | null;
+    location: 'area' | 'district';
     rent: number;
     deposit: number;
     commission: number;
@@ -31,7 +33,21 @@ export type Listing = {
 };
 
 /** A card plus what only the listing's own page needs. */
+export type MapMarker = {
+    id: number;
+    slug: string;
+    category: string;
+    district: string;
+    neighborhood: string;
+    rent: number;
+    image: string | null;
+    lat: number | null;
+    lng: number | null;
+    location: 'area' | 'district';
+};
+
 export type ListingDetail = Listing & {
+    universities: { name: string; km: number | null }[];
     description: string;
     description_lang: string;
     amenities: string[];

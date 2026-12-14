@@ -22,6 +22,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property bool $phone_on_whatsapp
  * @property string $status
  * @property CarbonImmutable $created_at
+ * @property CarbonImmutable|null $closed_at
  * @property Listing $listing
  * @property User $seeker
  * @property User $publisher
@@ -37,7 +38,7 @@ class Inquiry extends Model
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['phone_on_whatsapp' => 'boolean', 'created_at' => 'immutable_datetime'];
+        return ['phone_on_whatsapp' => 'boolean', 'created_at' => 'immutable_datetime', 'closed_at' => 'immutable_datetime'];
     }
 
     /** @return BelongsTo<Listing, $this> */

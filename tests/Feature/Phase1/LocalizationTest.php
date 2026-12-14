@@ -1,7 +1,7 @@
 <?php
 
 use App\Models\User;
-use Illuminate\Auth\Notifications\VerifyEmail;
+use App\Notifications\QueuedVerifyEmail;
 use Illuminate\Support\Facades\Notification;
 
 it('serves public pages in each language with the right direction', function (string $locale, string $dir) {
@@ -57,10 +57,10 @@ it('stores the registration language and translates the verification email', fun
 
     $user = User::firstWhere('email', 'sample@example.test');
     expect($user->locale)->toBe('ur');
-    Notification::assertSentTo($user, VerifyEmail::class);
+    Notification::assertSentTo($user, QueuedVerifyEmail::class);
 
     app()->setLocale('ur');
-    expect((new VerifyEmail)->toMail($user)->subject)->not->toBe('Verify Email Address');
+    expect((new QueuedVerifyEmail)->toMail($user)->subject)->not->toBe('Verify Email Address');
 });
 
 it('returns form errors in the visitor language', function () {

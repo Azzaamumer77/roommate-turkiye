@@ -1,6 +1,7 @@
 import { Head, Link } from '@inertiajs/react';
 import { Check, ExternalLink, MapPin, ShieldAlert } from 'lucide-react';
 import { useEffect } from 'react';
+import { AreaMap } from '@/components/rm/area-map';
 import { ContactDialog } from '@/components/rm/contact-dialog';
 import { Gallery } from '@/components/rm/gallery';
 import { FavoriteButton, MatchBadge } from '@/components/rm/listing-card';
@@ -35,7 +36,10 @@ export default function ListingPage({ listing, isPublic, ownListing }: Props) {
 
     useEffect(() => recordRecent(listing.id), [listing.id]);
 
-    const point = `${listing.lat},${listing.lng}`;
+    const point =
+        listing.lat === null || listing.lng === null
+            ? null
+            : `${listing.lat},${listing.lng}`;
 
     const reported = [
         ...(household.total !== null
@@ -211,35 +215,85 @@ export default function ListingPage({ listing, isPublic, ownListing }: Props) {
                         )}
 
                         <Panel className="grid gap-3">
-                            <h2 className="text-lg font-semibold">
-                                {t('map.location')}
-                            </h2>
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                <h2 className="text-lg font-semibold">
+                                    {t('map.location')}
+                                </h2>
+                                <Chip>{t('map.approximate_badge')}</Chip>
+                            </div>
                             <p className="text-sm text-muted-foreground">
-                                {t('map.approximate')}
+                                {t(
+                                    listing.location === 'area'
+                                        ? 'map.approximate'
+                                        : 'map.district_only',
+                                )}
                             </p>
-                            <div className="flex flex-wrap gap-2">
-                                <Button asChild>
-                                    <a
-                                        href={`https://www.google.com/maps/dir/?api=1&destination=${point}`}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                    >
-                                        <ExternalLink aria-hidden />
-                                        {t('map.directions')}
-                                    </a>
-                                </Button>
-                                {nearby.map(([key, query]) => (
-                                    <Button key={key} variant="outline" asChild>
+                            {listing.lat !== null && listing.lng !== null && (
+                                <AreaMap
+                                    key={listing.id}
+                                    lat={listing.lat}
+                                    lng={listing.lng}
+                                    location={listing.location}
+                                />
+                            )}
+                            {point && (
+                                <div className="flex flex-wrap gap-2">
+                                    <Button variant="outline" asChild>
                                         <a
-                                            href={`https://www.google.com/maps/search/${encodeURIComponent(query)}/@${point},15z`}
+                                            href={`https://www.google.com/maps/dir/?api=1&destination=${point}`}
                                             target="_blank"
                                             rel="noopener noreferrer"
                                         >
-                                            {t(`map.${key}`)}
+                                            <ExternalLink aria-hidden />
+                                            {t('map.directions')}
                                         </a>
                                     </Button>
-                                ))}
-                            </div>
+                                    {nearby.map(([key, query]) => (
+                                        <Button
+                                            key={key}
+                                            variant="outline"
+                                            asChild
+                                        >
+                                            <a
+                                                href={`https://www.google.com/maps/search/${encodeURIComponent(query)}/@${point},15z`}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                            >
+                                                {t(`map.${key}`)}
+                                            </a>
+                                        </Button>
+                                    ))}
+                                </div>
+                            )}
+                            {listing.universities.length > 0 && (
+                                <div className="grid gap-2 border-t pt-3">
+                                    <h3 className="font-semibold">
+                                        {t('map.universities')}
+                                    </h3>
+                                    <ul className="grid gap-1 text-sm">
+                                        {listing.universities.map((u) => (
+                                            <li
+                                                key={u.name}
+                                                className="flex flex-wrap justify-between gap-x-3"
+                                            >
+                                                <bdi>{u.name}</bdi>
+                                                <span className="text-muted-foreground">
+                                                    {u.km === null
+                                                        ? t('map.no_distance')
+                                                        : t('map.km_straight', {
+                                                              km: format.number(
+                                                                  u.km,
+                                                              ),
+                                                          })}
+                                                </span>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                    <p className="text-xs text-muted-foreground">
+                                        {t('map.distance_note')}
+                                    </p>
+                                </div>
+                            )}
                         </Panel>
                     </div>
 

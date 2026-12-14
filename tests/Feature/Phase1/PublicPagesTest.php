@@ -62,7 +62,7 @@ it('never sends street addresses to the browser', function () {
     $this->get(listingUrl($listing))
         ->assertDontSee('Secret Street')
         ->assertDontSee('41.0851')
-        ->assertInertia(fn (Page $page) => $page->missing('listing.address')->where('listing.lat', 41.09));
+        ->assertInertia(fn (Page $page) => $page->missing('listing.address')->where('listing.lat', 41.085));
 });
 
 it('renders link preview tags with image, title and price', function () {

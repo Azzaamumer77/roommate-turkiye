@@ -12,6 +12,7 @@ declare module '@inertiajs/core' {
             name: string;
             preview: boolean;
             unread: number;
+            map: import('@/lib/map').MapSettings;
             translations: Record<string, string>;
             locale: {
                 current: string;

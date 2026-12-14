@@ -39,6 +39,9 @@ All carry `names` (JSON, per locale), `is_active` and `data_source_id`. Rows are
 ### Contact and notifications
 `inquiries`, `inquiry_replies`, `user_blocks`, `user_reports`, Laravel's `notifications`, and `users.messaging_suspended_at`. See [CONTACT.md](CONTACT.md).
 
+### Maps and retention
+`properties.public_latitude/longitude` (the only public coordinates), `universities.latitude/longitude`, `inquiries.closed_at`, `retention_runs`. Report links on `user_reports` become null, not deleted. See [MAPS.md](MAPS.md).
+
 ### Differences from the proposal
 - Money is decimal, not integer kuruş.
 - URLs use the numeric listing id with a readable slug; there is no `public_id`.

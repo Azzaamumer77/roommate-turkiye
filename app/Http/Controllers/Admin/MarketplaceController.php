@@ -213,14 +213,14 @@ class MarketplaceController extends Controller
         return array_values(UserReport::query()->with('reported')->where('status', 'open')->oldest()->limit(50)->get()
             ->map(fn (UserReport $r) => [
                 'id' => $r->id,
-                'title' => $r->reported->name,
+                'title' => $r->reported->name ?? '—',
                 'details' => [__('ui')['report.user_'.$r->reason], $r->details, $r->created_at?->toDateString()],
-                'badges' => $r->reported->messaging_suspended_at !== null ? ['admin.messaging_suspended'] : [],
-                'links' => [['label' => 'admin.view', 'url' => "/my/inquiries/{$r->inquiry_id}"]],
+                'badges' => $r->reported?->messaging_suspended_at !== null ? ['admin.messaging_suspended'] : [],
+                'links' => $r->inquiry_id === null ? [] : [['label' => 'admin.view', 'url' => "/my/inquiries/{$r->inquiry_id}"]],
                 'actions' => ! $may || $r->reported_id === $request->user()->id ? [] : [
-                    $r->reported->messaging_suspended_at === null
+                    ...($r->reported === null ? [] : [$r->reported->messaging_suspended_at === null
                         ? ['label' => 'admin.suspend_messaging', 'url' => "/admin/messaging/{$r->reported_id}/suspend", 'confirm' => true]
-                        : ['label' => 'admin.restore_messaging', 'url' => "/admin/messaging/{$r->reported_id}/restore"],
+                        : ['label' => 'admin.restore_messaging', 'url' => "/admin/messaging/{$r->reported_id}/restore"]]),
                     ['label' => 'admin.resolve', 'url' => "/admin/user-reports/{$r->id}", 'data' => ['status' => 'resolved']],
                     ['label' => 'admin.dismiss', 'url' => "/admin/user-reports/{$r->id}", 'data' => ['status' => 'dismissed']],
                 ],

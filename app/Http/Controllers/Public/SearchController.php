@@ -28,6 +28,10 @@ class SearchController extends Controller
 
         return Inertia::render('public/search', [
             'listings' => array_map(fn (Listing $l) => $presenter->card($l), $page->items()),
+            // Only fetched when the map is asked for.
+            'markers' => ($filters['view'] ?? 'list') === 'map'
+                ? $search->forMap($filters)->map(fn (Listing $l) => $presenter->marker($l))->values()
+                : null,
             'total' => $page->total(),
             'pages' => ['previous' => $page->previousPageUrl(), 'next' => $page->nextPageUrl()],
             'filters' => (object) $filters,

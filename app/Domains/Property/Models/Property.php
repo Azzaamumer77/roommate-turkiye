@@ -5,6 +5,7 @@ namespace App\Domains\Property\Models;
 use App\Domains\Listing\Models\Listing;
 use App\Domains\Media\Models\PropertyPhoto;
 use App\Domains\Occupancy\Models\ResidentCount;
+use App\Domains\Property\PublicLocation;
 use App\Domains\Reference\Models\Amenity;
 use App\Domains\Reference\Models\District;
 use App\Domains\Reference\Models\HouseRule;
@@ -27,6 +28,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int $id
  * @property int $owner_id
  * @property int|null $residents_total
+ * @property string|null $latitude
+ * @property string|null $longitude
+ * @property string|null $public_latitude
+ * @property string|null $public_longitude
  * @property CarbonImmutable|null $residents_updated_at
  */
 class Property extends Model
@@ -34,7 +39,21 @@ class Property extends Model
     /** @use HasFactory<PropertyFactory> */
     use HasFactory;
 
-    protected $guarded = ['id', 'owner_id', 'is_sample', 'archived_at', 'residents_total', 'residents_updated_by', 'residents_updated_at'];
+    protected $guarded = ['id', 'owner_id', 'is_sample', 'archived_at', 'residents_total', 'residents_updated_by', 'residents_updated_at', 'public_latitude', 'public_longitude'];
+
+    /** Never serialised by accident; the owner's form asks for them by name. */
+    protected $hidden = ['latitude', 'longitude', 'address'];
+
+    protected static function booted(): void
+    {
+        // Every way of saving a pin refreshes the public point with it.
+        static::saving(function (Property $property) {
+            [$lat, $lng] = $property->latitude === null || $property->longitude === null
+                ? [null, null]
+                : PublicLocation::of((float) $property->latitude, (float) $property->longitude);
+            $property->forceFill(['public_latitude' => $lat, 'public_longitude' => $lng]);
+        });
+    }
 
     protected static function newFactory(): PropertyFactory
     {

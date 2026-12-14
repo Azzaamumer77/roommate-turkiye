@@ -82,6 +82,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 Route::middleware('throttle:120,1,locations')->controller(LocationController::class)->prefix('locations')->name('locations.')->group(function () {
     Route::get('districts', 'districts')->name('districts');
     Route::get('neighborhoods', 'neighborhoods')->name('neighborhoods');
+    Route::get('center', 'center')->name('center');
 });
 
 Route::get('listing-cards', ListingCardController::class)->middleware('throttle:60,1,cards')->name('listings.cards');

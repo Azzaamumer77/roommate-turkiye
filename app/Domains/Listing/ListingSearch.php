@@ -8,10 +8,14 @@ use App\Domains\Occupancy\Models\ResidentCount;
 use App\Domains\Property\Models\Property;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 
 final class ListingSearch
 {
     public const PER_PAGE = 24;
+
+    /** The map shows this many of the matches at most. */
+    public const MAP_LIMIT = 500;
 
     public function __construct(private readonly HouseholdSummary $household) {}
 
@@ -21,7 +25,29 @@ final class ListingSearch
      */
     public function paginate(array $filters): LengthAwarePaginator
     {
-        $query = Listing::query()->visible()->with(ListingPresenter::RELATIONS);
+        return $this->query($filters)->with(ListingPresenter::RELATIONS)->paginate(self::PER_PAGE)->withQueryString();
+    }
+
+    /**
+     * The same matches as the list, in the same order, for the map.
+     *
+     * @param  array<string, mixed>  $filters
+     * @return Collection<int, Listing>
+     */
+    public function forMap(array $filters): Collection
+    {
+        return $this->query($filters)
+            ->with(['type', 'property.district', 'property.neighborhood', 'property.photos'])
+            ->limit(self::MAP_LIMIT)->get();
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return Builder<Listing>
+     */
+    private function query(array $filters): Builder
+    {
+        $query = Listing::query()->visible();
 
         $property = array_filter([
             'province_id' => $filters['province'] ?? null,
@@ -63,7 +89,7 @@ final class ListingSearch
             default => $query->orderByDesc('published_at'),
         };
 
-        return $query->orderByDesc('id')->paginate(self::PER_PAGE)->withQueryString();
+        return $query->orderByDesc('id');
     }
 
     /**

@@ -8,6 +8,7 @@ use App\Domains\Occupancy\HouseholdSummary;
 use App\Domains\Property\Models\Bed;
 use App\Domains\Property\Models\Property;
 use App\Domains\Property\Models\Room;
+use App\Domains\Property\NearbyUniversities;
 use App\Domains\Reference\Models\Language;
 use App\Domains\Reference\Models\Nationality;
 use App\Domains\Reference\Models\ReferenceModel;
@@ -22,7 +23,7 @@ final class ListingPresenter
         'property.rooms.beds', 'property.universities:id', 'property.photos',
     ];
 
-    public function __construct(private readonly HouseholdSummary $household) {}
+    public function __construct(private readonly HouseholdSummary $household, private readonly NearbyUniversities $nearby) {}
 
     /** @return array<string, mixed> */
     public function card(Listing $listing): array
@@ -45,9 +46,7 @@ final class ListingPresenter
             'province_id' => $property->province_id,
             'district' => $district,
             'neighborhood' => $property->neighborhoodLabel() ?? $district,
-            // Rounded to about a kilometre: the exact address is never sent.
-            'lat' => round((float) ($property->latitude ?? $property->district->latitude), 2),
-            'lng' => round((float) ($property->longitude ?? $property->district->longitude), 2),
+            ...$this->location($property),
             'rent' => (float) $listing->rent,
             'deposit' => (float) $listing->deposit,
             'commission' => (float) $listing->commission,
@@ -75,6 +74,7 @@ final class ListingPresenter
 
         return [
             ...$card,
+            'universities' => $this->nearby->of($property),
             'description' => $listing->description,
             'description_lang' => $listing->text_locale,
             'amenities' => $property->amenities->map(fn (ReferenceModel $a) => $a->label())->values(),
@@ -85,6 +85,46 @@ final class ListingPresenter
                 'nationalities' => $this->named($summary['nationalities'], Nationality::class),
                 'languages' => $this->named($summary['languages'], Language::class),
             ],
+        ];
+    }
+
+    /**
+     * What the search map needs for one listing, and nothing more.
+     *
+     * @return array<string, mixed>
+     */
+    public function marker(Listing $listing): array
+    {
+        $property = $listing->property;
+
+        return [
+            'id' => $listing->id,
+            'slug' => $this->slug($listing),
+            'category' => $listing->type->code,
+            'district' => $property->district->label(),
+            'neighborhood' => $property->neighborhoodLabel() ?? $property->district->label(),
+            'rent' => (float) $listing->rent,
+            'image' => $this->images($listing)[0]['thumb'] ?? null,
+            ...$this->location($property),
+        ];
+    }
+
+    /**
+     * The public point of the home ("area"), or without a pin the centre of its
+     * district ("district"). Private coordinates are never read here.
+     *
+     * @return array{lat: float|null, lng: float|null, location: 'area'|'district'}
+     */
+    private function location(Property $property): array
+    {
+        $area = $property->public_latitude !== null;
+        $lat = $area ? $property->public_latitude : $property->district->latitude;
+        $lng = $area ? $property->public_longitude : $property->district->longitude;
+
+        return [
+            'lat' => $lat === null ? null : (float) $lat,
+            'lng' => $lng === null ? null : (float) $lng,
+            'location' => $area ? 'area' : 'district',
         ];
     }
 

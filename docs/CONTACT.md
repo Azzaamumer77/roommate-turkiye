@@ -30,8 +30,37 @@ In the app for: new inquiry, reply, listing approved, rejected, suspended or res
 
 Email is sent for: new inquiry, reply, listing approved, rejected and suspended. It is written in the reader's language and contains a link, never the message text or a phone number. Templates are in `resources/views/mail`.
 
+## Email queue
+Every email, including verification and password reset, is queued in the database (`QUEUE_CONNECTION=database`; no Redis). The in-app notification is written at once, so a provider outage never blocks an inquiry or other action.
+
+Each message is tried five times, waiting 1, 5, 15 and then 60 minutes, and then kept in `failed_jobs` (pruned after 30 days). Review with `php artisan queue:failed`; resend with `php artisan queue:retry all`.
+
+**Locally, nothing is written to the log until a worker runs:** `php artisan queue:work`.
+
+**Production needs:**
+- A supervised long-running worker, restarted if it exits, for example `php artisan queue:work database --sleep=3 --tries=5 --timeout=60 --max-time=3600`.
+- `php artisan queue:restart` on every deploy, so the worker loads the new code.
+- The scheduler every minute (`php artisan schedule:run`).
+- A correct `APP_URL` (the worker builds links from it) and the same `APP_KEY` as the web processes.
+- Monitoring of failed jobs and of the queue's age.
+
+## Retention
+**Defaults are placeholders until a lawyer has reviewed them.**
+
+| Data | Kept | Setting |
+|---|---|---|
+| Open inquiries (new, read, replied) and their replies | While not closed | none |
+| Closed inquiries, replies, phone number, related notifications | 12 months after closing, then deleted | `CONTACT_RETENTION_MONTHS` |
+| Resolved or dismissed user reports | 24 months after handling | `CONTACT_REPORT_RETENTION_MONTHS` (0 keeps them) |
+| Open reports, and any inquiry that still has a report | Until the report is handled and expires | none |
+| Listing reports and listing status history | Not deleted automatically | none |
+
+Reports are separate from inquiries: if an account is deleted, its inquiries go but reports remain, without the link to the person. The free text a reporter wrote stays until the report expires.
+
+Cleanup is **off by default**. `php artisan inquiries:cleanup` only counts; `--apply` deletes. Setting `CONTACT_RETENTION_ENABLED=true` runs it daily. Each real run is recorded in `retention_runs` with counts and record numbers, no personal data. Database backups keep deleted data until they expire; set their lifetime to match.
+
 ## Email configuration
-Local development uses `MAIL_MAILER=log`: nothing is sent, and messages appear in `storage/logs/laravel.log`.
+Local development uses `MAIL_MAILER=log`: nothing is sent, and messages appear in `storage/logs/laravel.log` once the worker has run.
 
 For production choose a transactional email service that offers SMTP, then:
 1. Verify the sending domain and publish the SPF, DKIM and DMARC records it gives you.
@@ -45,6 +74,5 @@ Account emails (verification, password reset) use the same settings.
 Run `php artisan migrate`, then `php artisan db:seed --class=RoleSeeder` to add the support permission.
 
 ## Not built
-- Email is sent during the request. With a real provider, move it to a queue worker.
 - No email preferences or unsubscribe, no daily summary.
-- No automatic spam detection, attachments or deletion of old inquiries. Decide a retention period before launch.
+- No automatic spam detection or attachments. Inquiries never closed are never removed.

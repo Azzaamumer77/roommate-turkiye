@@ -56,7 +56,9 @@ final class ImportReferenceData
 
             $rows = $this->csv("$directory/universities.csv");
             $report['universities'] = $this->load(University::class, 'wikidata', 'universities', $userId, array_map(
-                fn (array $r) => [['code' => $r['code']], ['name' => $r['name'], 'name_en' => $r['name_en'] ?: null, 'province_id' => $provinces[$r['province_code']] ?? null]], $rows));
+                fn (array $r) => [['code' => $r['code']], ['name' => $r['name'], 'name_en' => $r['name_en'] ?: null, 'province_id' => $provinces[$r['province_code']] ?? null,
+                    // Blank where no reliable position is known.
+                    'latitude' => ($r['latitude'] ?? '') ?: null, 'longitude' => ($r['longitude'] ?? '') ?: null]], $rows));
 
             $countries = [];
             foreach (ResourceBundle::create('en', 'ICUDATA-region')->get('Countries') as $code => $name) {

@@ -1,5 +1,6 @@
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import { Checks, SelectField, TextField } from '@/components/rm/form';
+import { LocationPicker } from '@/components/rm/location-picker';
 import { LocationSelect } from '@/components/rm/location-select';
 import type { Option } from '@/components/rm/location-select';
 import { PhotoManager } from '@/components/rm/photo-manager';
@@ -249,14 +250,50 @@ export default function PropertyForm({
                                 }
                             />
                         </div>
-                        {input('latitude', t('manage.latitude'), {
-                            type: 'number',
-                            step: 'any',
-                        })}
-                        {input('longitude', t('manage.longitude'), {
-                            type: 'number',
-                            step: 'any',
-                        })}
+                        <div className="grid gap-3 sm:col-span-2">
+                            <LocationPicker
+                                province={data.province_id}
+                                district={data.district_id}
+                                value={
+                                    data.latitude && data.longitude
+                                        ? {
+                                              lat: Number(data.latitude),
+                                              lng: Number(data.longitude),
+                                          }
+                                        : null
+                                }
+                                onChange={(pin) =>
+                                    setData((current) => ({
+                                        ...current,
+                                        latitude: pin ? String(pin.lat) : '',
+                                        longitude: pin ? String(pin.lng) : '',
+                                    }))
+                                }
+                            />
+                            <details>
+                                <summary className="cursor-pointer text-sm underline">
+                                    {t('map.manual')}
+                                </summary>
+                                <div className="mt-2 grid gap-3 sm:grid-cols-2">
+                                    {input('latitude', t('manage.latitude'), {
+                                        type: 'number',
+                                        step: 'any',
+                                    })}
+                                    {input('longitude', t('manage.longitude'), {
+                                        type: 'number',
+                                        step: 'any',
+                                    })}
+                                </div>
+                            </details>
+                            {(errors.latitude || errors.longitude) && (
+                                <p
+                                    role="alert"
+                                    className="text-sm text-destructive"
+                                >
+                                    {errors.latitude ?? errors.longitude}
+                                </p>
+                            )}
+                        </div>
                         {input('floor', t('manage.floor'), {
                             type: 'number',
                             min: -3,

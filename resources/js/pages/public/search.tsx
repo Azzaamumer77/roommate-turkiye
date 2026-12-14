@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { ListingGrid } from '@/components/rm/listing-card';
 import { LocationSelect } from '@/components/rm/location-select';
 import type { Option } from '@/components/rm/location-select';
-import { MapPreview } from '@/components/rm/map-preview';
+import { SearchMap } from '@/components/rm/search-map';
 import {
     Container,
     EmptyState,
@@ -16,10 +16,11 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { usePublicPath, useT } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
-import type { Listing } from '@/types/listing';
+import type { Listing, MapMarker } from '@/types/listing';
 
 type Props = {
     listings: Listing[];
+    markers: MapMarker[] | null;
     total: number;
     pages: { previous: string | null; next: string | null };
     filters: Record<string, string>;
@@ -34,6 +35,7 @@ const sorts = ['newest', 'price_asc', 'price_desc'];
 
 export default function Search({
     listings,
+    markers,
     total,
     pages,
     filters,
@@ -238,14 +240,16 @@ export default function Search({
                             </Button>
                         </EmptyState>
                     ) : view === 'map' ? (
-                        <MapPreview listings={listings} />
+                        <SearchMap markers={markers ?? []} total={total} />
                     ) : (
                         <ListingGrid
                             listings={listings}
                             className="lg:grid-cols-2 xl:grid-cols-3"
                         />
                     )}
-                    <div className="flex gap-2">
+                    <div
+                        className={cn('flex gap-2', view === 'map' && 'hidden')}
+                    >
                         {pages.previous && (
                             <Button variant="outline" asChild>
                                 <Link href={pages.previous}>

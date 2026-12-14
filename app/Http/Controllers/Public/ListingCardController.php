@@ -18,7 +18,8 @@ class ListingCardController extends Controller
             app()->setLocale((string) $request->query('lang'));
         }
 
-        $ids = array_slice(array_filter(array_map(intval(...), explode(',', (string) $request->query('ids')))), 0, 50);
+        $list = $request->query('ids');
+        $ids = array_slice(array_filter(array_map(intval(...), explode(',', is_string($list) ? $list : ''))), 0, 50);
 
         return response()->json(
             Listing::query()->visible()->whereKey($ids)->with(ListingPresenter::RELATIONS)->get()

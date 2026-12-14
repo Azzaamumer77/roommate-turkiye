@@ -68,10 +68,16 @@ final class Inquiries
 
         DB::transaction(function () use ($inquiry, $publisher, $body) {
             $inquiry->replies()->create(['sender_id' => $publisher->id, 'body' => $body]);
-            $inquiry->update(['status' => 'replied']);
+            $this->setStatus($inquiry, 'replied');
         });
 
         $this->notifier->send($inquiry->seeker, 'inquiry_reply', "/my/inquiries/{$inquiry->id}", ['listing' => $inquiry->listing->title]);
+    }
+
+    /** The retention period counts from when an inquiry was closed. */
+    public function setStatus(Inquiry $inquiry, string $status): void
+    {
+        $inquiry->update(['status' => $status, 'closed_at' => $status === 'closed' ? ($inquiry->closed_at ?? now()) : null]);
     }
 
     private function assertWithinLimits(Listing $listing, User $seeker): void
