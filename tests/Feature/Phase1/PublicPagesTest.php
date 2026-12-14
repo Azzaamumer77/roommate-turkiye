@@ -70,7 +70,7 @@ it('renders link preview tags with image, title and price', function () {
         ->assertOk()
         ->assertSee('property="og:title"', false)
         ->assertSee('6.500 TL')
-        ->assertSee('/preview/scene-', false)
+        ->assertSee('/images/site/hero.webp', false)
         ->assertSee('hreflang="ur"', false)
         ->assertSee('noindex', false);
 });

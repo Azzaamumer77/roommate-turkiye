@@ -9,6 +9,12 @@ enum PublisherType: string
     case Agent = 'agent';
     case Provider = 'provider';
 
+    /** @return list<string> the types currently offered */
+    public static function enabled(): array
+    {
+        return array_values(array_filter(self::values(), fn (string $type) => (bool) config("publishers.$type.enabled")));
+    }
+
     /** @return list<string> */
     public static function values(): array
     {

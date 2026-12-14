@@ -1,21 +1,19 @@
 import { Link } from '@inertiajs/react';
-import { Globe, House } from 'lucide-react';
+import { Globe } from 'lucide-react';
 import { useLocale, usePublicPath, useT } from '@/lib/i18n';
 
 export function Logo() {
     const path = usePublicPath();
 
     return (
-        <Link
-            href={path('/')}
-            className="flex shrink-0 items-center gap-2 font-bold"
-        >
-            <span className="grid size-9 place-items-center rounded-xl bg-primary text-primary-foreground">
-                <House className="size-5" aria-hidden />
-            </span>
-            <span dir="ltr" className="text-base leading-none">
+        <Link href={path('/')} className="flex shrink-0 items-center gap-2.5">
+            <img src="/favicon.svg" alt="" width={36} height={36} />
+            <span
+                dir="ltr"
+                className="text-lg leading-none font-bold text-primary"
+            >
                 RoomMate
-                <span className="block text-xs font-semibold text-highlight">
+                <span className="block text-[11px] font-semibold tracking-[0.2em] text-highlight uppercase">
                     Türkiye
                 </span>
             </span>

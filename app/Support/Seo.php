@@ -20,7 +20,7 @@ final class Seo
             'description' => str($description)->limit(160)->toString(),
             'url' => $alternates[$locale],
             'alternates' => $alternates,
-            'image' => url($image ?? '/preview/scene-1.png'),
+            'image' => url($image ?? '/images/site/hero.webp'),
             'locale' => config("locales.supported.$locale.og"),
         ];
     }

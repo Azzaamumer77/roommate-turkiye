@@ -149,6 +149,23 @@ export default function MyListings({ properties, listings }: Props) {
                                     {t('manage.new_listing')}
                                 </Link>
                             </Button>
+                            <Button
+                                size="sm"
+                                variant="ghost"
+                                onClick={() => {
+                                    if (
+                                        window.confirm(
+                                            t('manage.remove_confirm'),
+                                        )
+                                    ) {
+                                        router.delete(
+                                            `/my/properties/${property.id}`,
+                                        );
+                                    }
+                                }}
+                            >
+                                {t('manage.remove_property')}
+                            </Button>
                         </div>
                     </Panel>
                 ))}

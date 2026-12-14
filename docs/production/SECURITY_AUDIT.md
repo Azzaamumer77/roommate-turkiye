@@ -38,3 +38,5 @@
 ## Test results
 
 15 December 2026, PHP 8.4.0 with a stand-in for `intl`: **184 of 203 passed** (8,688 assertions). The other 19 are all in `PhotoUploadTest` and failed because this PHP cannot create JPEG or WebP images. They last passed on PHP 8.5 before this phase; the changed photo-serving code has **not** been covered by them since.
+
+> Update, Phase 4B: the full test suite, including the photo tests, has since passed on PHP 8.4.25 with real extensions. PHP 8.5 is still blocked. See [the Phase 4B report](../PHASE_4B_REPORT.md).

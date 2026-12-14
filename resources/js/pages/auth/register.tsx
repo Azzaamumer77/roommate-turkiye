@@ -1,4 +1,6 @@
-import { useT } from '@/lib/i18n';
+import { useLocale, useT } from '@/lib/i18n';
+import { useState } from 'react';
+import { Select } from '@/components/rm/ui';
 import { Form, Head } from '@inertiajs/react';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
@@ -12,10 +14,13 @@ import { store } from '@/routes/register';
 
 type Props = {
     passwordRules: string;
+    publisherTypes: string[];
 };
 
-export default function Register({ passwordRules }: Props) {
+export default function Register({ passwordRules, publisherTypes }: Props) {
     const t = useT();
+    const { current, available } = useLocale();
+    const [purpose, setPurpose] = useState('seek');
     return (
         <>
             <Head title={t('Register')} />
@@ -95,6 +100,74 @@ export default function Register({ passwordRules }: Props) {
                                     message={errors.password_confirmation}
                                 />
                             </div>
+
+                            <div className="grid gap-2">
+                                <Label htmlFor="locale">
+                                    {t('nav.language')}
+                                </Label>
+                                <Select
+                                    id="locale"
+                                    name="locale"
+                                    defaultValue={current}
+                                >
+                                    {available.map((l) => (
+                                        <option key={l.code} value={l.code}>
+                                            {l.name}
+                                        </option>
+                                    ))}
+                                </Select>
+                            </div>
+
+                            <fieldset className="grid gap-2 text-sm">
+                                <legend className="mb-2 font-medium">
+                                    {t('register.purpose')}
+                                </legend>
+                                {['seek', 'publish'].map((value) => (
+                                    <label
+                                        key={value}
+                                        className="flex items-center gap-2 rounded-md border p-3"
+                                    >
+                                        <input
+                                            type="radio"
+                                            name="purpose"
+                                            value={value}
+                                            checked={purpose === value}
+                                            onChange={() => setPurpose(value)}
+                                            className="accent-primary"
+                                        />
+                                        {t(`register.${value}`)}
+                                    </label>
+                                ))}
+                            </fieldset>
+
+                            {purpose === 'publish' && (
+                                <div className="grid gap-2">
+                                    <Label htmlFor="publisher_type">
+                                        {t('register.publisher_type')}
+                                    </Label>
+                                    <Select
+                                        id="publisher_type"
+                                        name="publisher_type"
+                                        required
+                                        defaultValue=""
+                                    >
+                                        <option value="" disabled>
+                                            —
+                                        </option>
+                                        {publisherTypes.map((type) => (
+                                            <option key={type} value={type}>
+                                                {t(`publisher.${type}`)}
+                                            </option>
+                                        ))}
+                                    </Select>
+                                    <p className="text-xs text-muted-foreground">
+                                        {t('onboarding.legal')}
+                                    </p>
+                                    <InputError
+                                        message={errors.publisher_type}
+                                    />
+                                </div>
+                            )}
 
                             <Button
                                 type="submit"

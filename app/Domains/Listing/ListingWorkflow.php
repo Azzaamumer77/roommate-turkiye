@@ -120,6 +120,16 @@ final class ListingWorkflow
         });
     }
 
+    /** Removes a home and every offer for it from the site. Records are kept. */
+    public function archiveProperty(Property $property, User $actor): void
+    {
+        DB::transaction(function () use ($property, $actor) {
+            $property->listings()->whereNull('archived_at')->get()
+                ->each(fn (Listing $listing) => $this->archive($listing, $actor));
+            $property->forceFill(['archived_at' => now()])->save();
+        });
+    }
+
     /** @param  array<string, string>  $params */
     private function tell(Listing $listing, string $kind, array $params = []): void
     {
@@ -171,7 +181,9 @@ final class ListingWorkflow
         if ($listing->suspended_at !== null || $publisher->publishing_suspended_at !== null) {
             throw new ListingRuleViolation('suspended');
         }
-        if (config('listings.require_verified_publisher') && $publisher->verified_publisher_at === null) {
+        $required = config('listings.require_verified_publisher')
+            || config("publishers.{$publisher->publisher_type}.requires_verification");
+        if ($required && $publisher->verified_publisher_at === null) {
             throw new ListingRuleViolation('unverified_publisher');
         }
         if ($listing->property->archived_at !== null) {

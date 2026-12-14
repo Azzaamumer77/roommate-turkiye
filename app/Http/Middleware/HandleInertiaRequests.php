@@ -44,6 +44,9 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user(),
                 'isStaff' => (bool) $request->user()?->checkPermissionTo(Permission::AccessAdmin->value),
+                // For showing menus only; every route checks permissions itself.
+                'permissions' => $request->user()?->getAllPermissions()->pluck('name') ?? [],
+                'roles' => $request->user()?->getRoleNames() ?? [],
                 'canSupport' => (bool) $request->user()?->checkPermissionTo(Permission::SupportInquiries->value),
             ],
             'unread' => fn () => $request->user()?->unreadNotifications()->count() ?? 0,
@@ -65,6 +68,7 @@ class HandleInertiaRequests extends Middleware
                 'radius' => PublicLocation::RADIUS_METRES,
             ],
             'preview' => (bool) config('app.preview'),
+            'site' => fn () => ['email' => config('site.contact_email'), 'social' => (object) config('site.social')],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }

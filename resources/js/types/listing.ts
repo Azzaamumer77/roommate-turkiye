@@ -30,6 +30,7 @@ export type Listing = {
     match_factors: Record<string, number>;
     images: Picture[];
     is_sample: boolean;
+    residents: number | null;
 };
 
 /** A card plus what only the listing's own page needs. */

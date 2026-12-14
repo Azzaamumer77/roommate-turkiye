@@ -14,6 +14,7 @@ use App\Domains\Reference\Options;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\PropertyRequest;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
@@ -99,6 +100,16 @@ class PropertyController extends Controller
         });
 
         return back();
+    }
+
+    /** The owner takes a home, and its listings, off the site. */
+    public function destroy(Request $request, Property $property, ListingWorkflow $workflow): RedirectResponse
+    {
+        Gate::authorize('update', $property);
+        abort_unless($property->owner_id === $request->user()->id, 403);
+        $workflow->archiveProperty($property, $request->user());
+
+        return to_route('my.listings');
     }
 
     private function syncRelated(Property $property, PropertyRequest $request): void

@@ -8,7 +8,8 @@ beforeEach(fn () => $this->seed(RoleSeeder::class));
 it('requires a verified account to publish', function () {
     $this->get('/publish')->assertRedirect('/login');
     $this->actingAs(User::factory()->unverified()->create())->get('/publish')->assertRedirect('/email/verify');
-    $this->actingAs(User::factory()->create())->get('/publish')->assertOk();
+    $this->actingAs(User::factory()->create())->get('/publish')->assertRedirect('/my/onboarding');
+    $this->actingAs(User::factory()->create(['publisher_type' => 'owner']))->get('/publish')->assertOk();
 });
 
 it('saves phone, language and publisher type on the profile', function () {

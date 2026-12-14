@@ -6,18 +6,26 @@ import { ContactDialog } from '@/components/rm/contact-dialog';
 import { Gallery } from '@/components/rm/gallery';
 import { FavoriteButton, MatchBadge } from '@/components/rm/listing-card';
 import { ShareDialog } from '@/components/rm/share-dialog';
-import { Bars, Chip, Container, Panel } from '@/components/rm/ui';
+import {
+    Bars,
+    Chip,
+    Container,
+    Panel,
+    SectionHeading,
+} from '@/components/rm/ui';
+import { ListingGrid } from '@/components/rm/listing-card';
 import { Button } from '@/components/ui/button';
 import { ReportDialog } from '@/components/rm/report-dialog';
 import { recordRecent } from '@/hooks/use-saved';
 import { useFormat } from '@/lib/format';
 import { usePublicPath, useT } from '@/lib/i18n';
-import type { ListingDetail } from '@/types/listing';
+import type { Listing, ListingDetail } from '@/types/listing';
 
 type Props = {
     listing: ListingDetail;
     isPublic: boolean;
     ownListing: boolean;
+    similar: Listing[];
 };
 
 const nearby = [
@@ -27,7 +35,12 @@ const nearby = [
     ['hospitals', 'hastane'],
 ];
 
-export default function ListingPage({ listing, isPublic, ownListing }: Props) {
+export default function ListingPage({
+    listing,
+    isPublic,
+    ownListing,
+    similar,
+}: Props) {
     const t = useT();
     const format = useFormat();
     const path = usePublicPath();
@@ -119,7 +132,7 @@ export default function ListingPage({ listing, isPublic, ownListing }: Props) {
                             {t('listing.back')}
                         </Link>
                         <h1 className="text-2xl font-bold sm:text-3xl">
-                            {title}
+                            <bdi>{listing.title}</bdi>
                         </h1>
                         <p className="flex items-center gap-1 text-muted-foreground">
                             <MapPin className="size-4 shrink-0" aria-hidden />
@@ -341,6 +354,12 @@ export default function ListingPage({ listing, isPublic, ownListing }: Props) {
                         </Panel>
                     </aside>
                 </div>
+                {similar.length > 0 && (
+                    <section className="grid gap-5 border-t pt-8">
+                        <SectionHeading title={t('listing.similar')} />
+                        <ListingGrid listings={similar} />
+                    </section>
+                )}
             </Container>
         </>
     );

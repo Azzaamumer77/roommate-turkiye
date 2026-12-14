@@ -19,7 +19,7 @@ use Inertia\Testing\AssertableInertia as Page;
 beforeEach(function () {
     app(ImportReferenceData::class)->run();
     $this->seed(RoleSeeder::class);
-    $this->owner = user();
+    $this->owner = user(['publisher_type' => 'owner']);
 });
 
 function propertyInput(array $overrides = []): array

@@ -34,6 +34,20 @@ final class ListingSearch
      * @param  array<string, mixed>  $filters
      * @return Collection<int, Listing>
      */
+    /**
+     * The latest public listings, for the home page.
+     *
+     * @return Collection<int, Listing>
+     */
+    public function newest(int $limit): Collection
+    {
+        return $this->query([])->with(ListingPresenter::RELATIONS)->limit($limit)->get();
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return Collection<int, Listing>
+     */
     public function forMap(array $filters): Collection
     {
         return $this->query($filters)
@@ -78,6 +92,13 @@ final class ListingSearch
         }
         if (isset($filters['available_by'])) {
             $query->whereDate('available_from', '<=', $filters['available_by']);
+        }
+        if (! empty($filters['free_beds'])) {
+            $free = fn (Builder $q) => $q->where('is_available', true)->where('occupancy_status', 'vacant');
+            $query->where(fn (Builder $q) => $q
+                ->where(fn (Builder $one) => $one->whereNotNull('listings.bed_id')->whereHas('bed', $free))
+                ->orWhere(fn (Builder $any) => $any->whereNull('listings.bed_id')->whereNull('listings.room_id')->whereHas('property.rooms.beds', $free))
+                ->orWhere(fn (Builder $room) => $room->whereNull('listings.bed_id')->whereHas('room.beds', $free)));
         }
         if (isset($filters['university'])) {
             $this->university($query, (int) $filters['university']);

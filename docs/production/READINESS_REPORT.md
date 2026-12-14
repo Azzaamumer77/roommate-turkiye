@@ -97,3 +97,5 @@ So **photo upload and processing tests could not run**, and every result must be
 ## Test results
 
 Filled in from the last full run, see the end of [Security audit](SECURITY_AUDIT.md#test-results).
+
+> Update, Phase 4B: the full test suite, including the photo tests, has since passed on PHP 8.4.25 with real extensions. PHP 8.5 is still blocked. See [the Phase 4B report](../PHASE_4B_REPORT.md).

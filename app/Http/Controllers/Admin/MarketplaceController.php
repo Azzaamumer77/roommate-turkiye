@@ -19,7 +19,6 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -138,11 +137,7 @@ class MarketplaceController extends Controller
     {
         Gate::authorize('update', $property);
 
-        DB::transaction(function () use ($request, $property, $workflow) {
-            $property->listings()->whereNull('archived_at')->get()
-                ->each(fn (Listing $l) => $workflow->archive($l, $request->user()));
-            $property->forceFill(['archived_at' => now()])->save();
-        });
+        $workflow->archiveProperty($property, $request->user());
 
         return back();
     }

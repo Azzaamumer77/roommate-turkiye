@@ -40,6 +40,8 @@ final class ListingPresenter
             'id' => $listing->id,
             'slug' => $this->slug($listing),
             'title' => $listing->title,
+            // Entered by the publisher; shown as reported.
+            'residents' => $property->residents_total,
             'category' => $listing->type->code,
             'publisher_type' => $listing->publisher->publisher_type,
             'province' => $property->province->label(),
@@ -129,24 +131,13 @@ final class ListingPresenter
     }
 
     /**
-     * The home's photos, cover first. Sample records without photos keep the
-     * illustrations; a real listing without photos has none.
+     * The home's photos, cover first. A listing without photos has none.
      *
      * @return list<array{large: string, card: string, thumb: string}>
      */
     private function images(Listing $listing): array
     {
-        $photos = $listing->property->photos;
-
-        if ($photos->isNotEmpty() || ! $listing->is_sample) {
-            return array_values($photos->map(fn (PropertyPhoto $p) => $p->urls())->all());
-        }
-
-        return array_map(function (int $n) use ($listing) {
-            $scene = '/preview/scene-'.(($listing->id + $n) % 6 + 1).'.png';
-
-            return ['large' => $scene, 'card' => $scene, 'thumb' => $scene];
-        }, [0, 1, 2]);
+        return array_values($listing->property->photos->map(fn (PropertyPhoto $p) => $p->urls())->all());
     }
 
     public function slug(Listing $listing): string

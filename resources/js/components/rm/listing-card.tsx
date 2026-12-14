@@ -64,10 +64,9 @@ export function ListingCard({ listing }: { listing: Listing }) {
     const format = useFormat();
     const path = usePublicPath();
     const href = path(`/ilan/${listing.slug}`);
-    const title = `${t(`category.${listing.category}`)} · ${listing.neighborhood}`;
 
     return (
-        <article className="group relative flex min-w-0 flex-col overflow-hidden rounded-xl border bg-card shadow-xs transition hover:shadow-md">
+        <article className="group relative flex min-w-0 flex-col overflow-hidden rounded-lg border bg-card transition hover:border-primary/40 hover:shadow-md">
             <div className="relative aspect-3/2 overflow-hidden bg-muted">
                 {listing.images.length > 0 ? (
                     <img
@@ -98,18 +97,13 @@ export function ListingCard({ listing }: { listing: Listing }) {
                     className="absolute end-3 top-3 z-10"
                 />
             </div>
-            <div className="grid flex-1 content-start gap-2 p-4">
-                <p className="flex flex-wrap items-baseline gap-x-1">
-                    <span className="text-xl font-bold">
-                        {format.money(listing.rent)}
-                    </span>
-                    <span className="text-sm text-muted-foreground">
-                        {t('price.per_month')}
-                    </span>
+            <div className="flex flex-1 flex-col gap-2 p-4">
+                <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                    {t(`category.${listing.category}`)}
                 </p>
-                <h3 className="font-semibold">
+                <h3 className="line-clamp-2 font-semibold">
                     <Link href={href} className="after:absolute after:inset-0">
-                        {title}
+                        <bdi>{listing.title}</bdi>
                     </Link>
                 </h3>
                 <p className="flex items-center gap-1 text-sm text-muted-foreground">
@@ -118,22 +112,38 @@ export function ListingCard({ listing }: { listing: Listing }) {
                         {listing.district}, {listing.province}
                     </span>
                 </p>
-                <div className="flex flex-wrap gap-1.5 pt-1">
-                    <Chip>
-                        <Users className="size-3.5" aria-hidden />
-                        {t(`gender.${listing.gender}`)}
-                    </Chip>
+                <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
+                    <li>{t(`gender.${listing.gender}`)}</li>
                     {listing.free_beds > 0 && (
-                        <Chip>
-                            <BedDouble className="size-3.5" aria-hidden />
+                        <li className="flex items-center gap-1">
+                            <BedDouble className="size-4" aria-hidden />
                             {t('household.free_beds', {
                                 count: listing.free_beds,
                             })}
-                        </Chip>
+                        </li>
                     )}
-                    {listing.bills_included && (
-                        <Chip>{t('filter.bills_included')}</Chip>
+                    {listing.residents !== null && (
+                        <li className="flex items-center gap-1">
+                            <Users className="size-4" aria-hidden />
+                            {t('card.residents', { count: listing.residents })}
+                        </li>
                     )}
+                </ul>
+                <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t pt-3">
+                    <p>
+                        <span className="text-lg font-bold text-primary">
+                            {format.money(listing.rent)}
+                        </span>{' '}
+                        <span className="text-sm text-muted-foreground">
+                            {t('price.per_month')}
+                        </span>
+                    </p>
+                    <span
+                        aria-hidden
+                        className="text-sm font-semibold text-highlight"
+                    >
+                        {t('card.details')}
+                    </span>
                 </div>
             </div>
         </article>

@@ -1,6 +1,6 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { LayoutGrid, Map, SlidersHorizontal } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ListingGrid } from '@/components/rm/listing-card';
 import { LocationSelect } from '@/components/rm/location-select';
 import type { Option } from '@/components/rm/location-select';
@@ -44,6 +44,16 @@ export default function Search({
     const t = useT();
     const path = usePublicPath();
     const [open, setOpen] = useState(false);
+    const [loading, setLoading] = useState(false);
+
+    useEffect(() => {
+        const stops = [
+            router.on('start', () => setLoading(true)),
+            router.on('finish', () => setLoading(false)),
+        ];
+
+        return () => stops.forEach((stop) => stop());
+    }, []);
     const fromFilters = () => ({
         province: String(filters.province ?? ''),
         district: String(filters.district ?? ''),
@@ -161,21 +171,23 @@ export default function Search({
                                 defaultValue={filters.available_by ?? ''}
                             />
                         </Field>
-                        {['bills_included', 'furnished'].map((flag) => (
-                            <label
-                                key={flag}
-                                className="flex items-center gap-2 text-sm"
-                            >
-                                <input
-                                    type="checkbox"
-                                    name={flag}
-                                    value="1"
-                                    defaultChecked={!!filters[flag]}
-                                    className="size-4 accent-primary"
-                                />
-                                {t(`filter.${flag}`)}
-                            </label>
-                        ))}
+                        {['free_beds', 'bills_included', 'furnished'].map(
+                            (flag) => (
+                                <label
+                                    key={flag}
+                                    className="flex items-center gap-2 text-sm"
+                                >
+                                    <input
+                                        type="checkbox"
+                                        name={flag}
+                                        value="1"
+                                        defaultChecked={!!filters[flag]}
+                                        className="size-4 accent-primary"
+                                    />
+                                    {t(`filter.${flag}`)}
+                                </label>
+                            ),
+                        )}
                         <Button type="submit">{t('filter.apply')}</Button>
                         <Button
                             type="button"
@@ -194,7 +206,13 @@ export default function Search({
                     </form>
                 </Panel>
 
-                <div className="grid min-w-0 content-start gap-4">
+                <div
+                    className={cn(
+                        'grid min-w-0 content-start gap-4 transition-opacity',
+                        loading && 'opacity-50',
+                    )}
+                    aria-busy={loading}
+                >
                     <div className="flex flex-wrap items-center justify-between gap-3">
                         <h1 className="text-xl font-bold" data-test="results">
                             {t('search.results', { count: total })}

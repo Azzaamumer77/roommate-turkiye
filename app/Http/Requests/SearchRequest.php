@@ -40,6 +40,7 @@ class SearchRequest extends FormRequest
             'available_by' => ['date_format:Y-m-d'],
             'bills_included' => ['boolean'],
             'furnished' => ['boolean'],
+            'free_beds' => ['boolean'],
             'sort' => [Rule::in(['newest', 'price_asc', 'price_desc'])],
             'view' => [Rule::in(['list', 'map'])],
         ];

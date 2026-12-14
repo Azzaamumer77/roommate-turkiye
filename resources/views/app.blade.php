@@ -32,7 +32,7 @@
         </script>
 
         <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-        <meta name="theme-color" content="#0f5f63">
+        <meta name="theme-color" content="#233e88">
 
         @viteReactRefresh
         @vite(['resources/css/app.css', 'resources/js/app.tsx', "resources/js/pages/{$page['component']}.tsx"])

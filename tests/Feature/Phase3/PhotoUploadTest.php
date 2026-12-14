@@ -15,7 +15,7 @@ use Inertia\Testing\AssertableInertia as Page;
 beforeEach(function () {
     Storage::fake('media');
     $this->seed(RoleSeeder::class);
-    $this->owner = user();
+    $this->owner = user(['publisher_type' => 'owner']);
     $this->property = Property::factory()->create(['owner_id' => $this->owner->id]);
     $this->url = "/my/properties/{$this->property->id}/photos";
 });

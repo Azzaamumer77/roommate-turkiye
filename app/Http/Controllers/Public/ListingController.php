@@ -47,6 +47,11 @@ class ListingController extends Controller
         return Inertia::render('public/listing', [
             'listing' => $data,
             'isPublic' => $visible,
+            'similar' => Listing::query()->visible()->with(ListingPresenter::RELATIONS)
+                ->whereKeyNot($listing->id)
+                ->whereHas('property', fn ($q) => $q->where('district_id', $listing->property->district_id))
+                ->latest('published_at')->limit(3)->get()
+                ->map(fn (Listing $l) => $presenter->card($l))->values(),
             'ownListing' => $request->user()?->id === $listing->publisher_id,
         ])
             ->withViewData('seo', Seo::page($path, $title.' · '.$price, $data['description'], $data['images'][0]['large'] ?? null));

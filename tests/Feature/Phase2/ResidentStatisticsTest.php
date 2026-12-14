@@ -18,7 +18,7 @@ use Inertia\Testing\AssertableInertia as Page;
 beforeEach(function () {
     app(ImportReferenceData::class)->run();
     $this->seed(RoleSeeder::class);
-    $this->owner = user();
+    $this->owner = user(['publisher_type' => 'owner']);
     [$this->koc, $this->beykoz] = University::query()->whereIn('name', ['Koç Üniversitesi', 'Beykoz Üniversitesi'])->orderByDesc('name')->pluck('id')->all();
     $this->pakistan = Nationality::where('code', 'PK')->value('id');
     $this->english = Language::where('code', 'en')->value('id');

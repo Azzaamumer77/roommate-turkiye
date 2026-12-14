@@ -1,9 +1,10 @@
 import { Link, usePage } from '@inertiajs/react';
 import { DirectionProvider } from '@radix-ui/react-direction';
-import { Bell, Heart, Menu, Plus, Search, User } from 'lucide-react';
+import { Bell, Heart, Menu } from 'lucide-react';
 import type { PropsWithChildren } from 'react';
 import { useState } from 'react';
 import { LanguageSwitcher, Logo } from '@/components/rm/brand';
+import { SiteFooter } from '@/components/rm/site-footer';
 import { Container } from '@/components/rm/ui';
 import { Button } from '@/components/ui/button';
 import {
@@ -14,31 +15,52 @@ import {
     SheetTrigger,
 } from '@/components/ui/sheet';
 import { useLocale, usePublicPath, useT } from '@/lib/i18n';
+import { cn } from '@/lib/utils';
 
 export default function PublicLayout({ children }: PropsWithChildren) {
     const t = useT();
     const path = usePublicPath();
     const { dir } = useLocale();
-    const { auth, preview, unread } = usePage().props;
+    const { url, props } = usePage();
+    const { auth, preview, unread } = props;
     const [open, setOpen] = useState(false);
+    const current = url.split('?')[0].replace(/\/$/, '') || '/';
 
     const links = [
-        { href: path('/ilanlar'), label: t('nav.search'), icon: Search },
-        { href: path('/kaydedilenler'), label: t('nav.saved'), icon: Heart },
-        auth.user
-            ? { href: '/dashboard', label: t('nav.account'), icon: User }
-            : { href: '/login', label: t('nav.login'), icon: User },
+        { href: path('/'), label: t('nav.home') },
+        { href: path('/ilanlar'), label: t('nav.find') },
+        { href: '/publish', label: t('nav.publish') },
+        { href: path('/hakkimizda'), label: t('nav.about') },
+        { href: path('/iletisim'), label: t('nav.contact') },
     ];
-    const publish = (
-        <Button
-            asChild
-            className="bg-highlight text-highlight-foreground hover:bg-highlight/90"
-        >
-            <Link href="/publish" onClick={() => setOpen(false)}>
-                <Plus aria-hidden />
-                {t('nav.publish')}
-            </Link>
+    const account = auth.user ? (
+        <Button asChild onClick={() => setOpen(false)}>
+            <Link href="/dashboard">{t('nav.account')}</Link>
         </Button>
+    ) : (
+        <>
+            <Button variant="ghost" asChild onClick={() => setOpen(false)}>
+                <Link href="/login">{t('nav.login')}</Link>
+            </Button>
+            <Button asChild onClick={() => setOpen(false)}>
+                <Link href="/register">{t('nav.register')}</Link>
+            </Button>
+        </>
+    );
+    const item = (link: (typeof links)[number], className?: string) => (
+        <Link
+            key={link.href}
+            href={link.href}
+            onClick={() => setOpen(false)}
+            aria-current={current === link.href ? 'page' : undefined}
+            className={cn(
+                'rounded-md px-3 py-2 text-sm font-medium whitespace-nowrap text-foreground/80 hover:bg-accent hover:text-primary',
+                current === link.href && 'text-primary',
+                className,
+            )}
+        >
+            {link.label}
+        </Link>
     );
 
     return (
@@ -51,28 +73,33 @@ export default function PublicLayout({ children }: PropsWithChildren) {
                     {t('nav.skip')}
                 </a>
                 {preview && (
-                    <p className="bg-highlight/15 px-4 py-1.5 text-center text-xs font-medium">
+                    <p className="border-b bg-muted px-4 py-1 text-center text-xs text-muted-foreground">
                         {t('preview.banner')}
                     </p>
                 )}
-                <header className="sticky top-0 z-30 border-b bg-background/95 backdrop-blur">
+                <header className="sticky top-0 z-30 border-b bg-background">
                     <Container className="flex min-h-16 items-center justify-between gap-3 py-2">
-                        <Logo />
-                        <nav
-                            className="hidden items-center gap-1 lg:flex"
-                            aria-label={t('nav.main')}
-                        >
-                            {links.map((link) => (
-                                <Button key={link.href} variant="ghost" asChild>
-                                    <Link href={link.href}>
-                                        <link.icon aria-hidden />
-                                        {link.label}
-                                    </Link>
-                                </Button>
-                            ))}
-                        </nav>
-                        <div className="flex items-center gap-2">
-                            <LanguageSwitcher />
+                        <div className="flex min-w-0 items-center gap-6">
+                            <Logo />
+                            <nav
+                                className="hidden items-center xl:flex"
+                                aria-label={t('nav.main')}
+                            >
+                                {links.map((link) => item(link))}
+                            </nav>
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                            <div className="hidden sm:block">
+                                <LanguageSwitcher />
+                            </div>
+                            <Button variant="ghost" size="icon" asChild>
+                                <Link
+                                    href={path('/kaydedilenler')}
+                                    aria-label={t('nav.saved')}
+                                >
+                                    <Heart aria-hidden />
+                                </Link>
+                            </Button>
                             {auth.user && (
                                 <Button
                                     variant="ghost"
@@ -100,13 +127,15 @@ export default function PublicLayout({ children }: PropsWithChildren) {
                                     </Link>
                                 </Button>
                             )}
-                            <div className="hidden lg:block">{publish}</div>
+                            <div className="hidden items-center gap-1.5 md:flex">
+                                {account}
+                            </div>
                             <Sheet open={open} onOpenChange={setOpen}>
                                 <SheetTrigger asChild>
                                     <Button
                                         variant="outline"
                                         size="icon"
-                                        className="lg:hidden"
+                                        className="xl:hidden"
                                         aria-label={t('nav.menu')}
                                     >
                                         <Menu aria-hidden />
@@ -114,7 +143,7 @@ export default function PublicLayout({ children }: PropsWithChildren) {
                                 </SheetTrigger>
                                 <SheetContent
                                     side={dir === 'rtl' ? 'left' : 'right'}
-                                    className="w-72 gap-2 p-4 pt-12"
+                                    className="w-72 gap-1 overflow-y-auto p-4 pt-12"
                                 >
                                     <SheetTitle className="sr-only">
                                         {t('nav.menu')}
@@ -122,23 +151,13 @@ export default function PublicLayout({ children }: PropsWithChildren) {
                                     <SheetDescription className="sr-only">
                                         {t('nav.main')}
                                     </SheetDescription>
-                                    {links.map((link) => (
-                                        <Button
-                                            key={link.href}
-                                            variant="ghost"
-                                            className="justify-start"
-                                            asChild
-                                        >
-                                            <Link
-                                                href={link.href}
-                                                onClick={() => setOpen(false)}
-                                            >
-                                                <link.icon aria-hidden />
-                                                {link.label}
-                                            </Link>
-                                        </Button>
-                                    ))}
-                                    {publish}
+                                    {links.map((link) =>
+                                        item(link, 'whitespace-normal'),
+                                    )}
+                                    <div className="mt-3 grid gap-2 border-t pt-3">
+                                        {account}
+                                        <LanguageSwitcher />
+                                    </div>
                                 </SheetContent>
                             </Sheet>
                         </div>
@@ -147,20 +166,7 @@ export default function PublicLayout({ children }: PropsWithChildren) {
                 <main id="content" className="flex-1">
                     {children}
                 </main>
-                <footer className="mt-16 border-t bg-muted/50 py-8 text-sm text-muted-foreground">
-                    <Container className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                        <p>
-                            <strong className="text-foreground">
-                                RoomMate Türkiye
-                            </strong>{' '}
-                            · {t('brand.tagline')}
-                        </p>
-                        <p>{t('footer.free')}</p>
-                        <p className="text-xs">
-                            <bdi>{t('footer.data')}</bdi>
-                        </p>
-                    </Container>
-                </footer>
+                <SiteFooter />
             </div>
         </DirectionProvider>
     );

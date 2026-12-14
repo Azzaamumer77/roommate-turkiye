@@ -4,6 +4,7 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import { initializeTheme } from '@/hooks/use-appearance';
 import AdminLayout from '@/layouts/admin-layout';
 import AuthLayout from '@/layouts/auth-layout';
+import PortalLayout from '@/layouts/portal-layout';
 import PublicLayout from '@/layouts/public-layout';
 import SettingsLayout from '@/layouts/settings/layout';
 
@@ -18,7 +19,9 @@ void createInertiaApp({
             case name.startsWith('admin/'):
                 return AdminLayout;
             case name.startsWith('settings/'):
-                return [PublicLayout, SettingsLayout];
+                return [PublicLayout, PortalLayout, SettingsLayout];
+            case name.startsWith('account/'):
+                return [PublicLayout, PortalLayout];
             default:
                 return PublicLayout;
         }
@@ -33,7 +36,7 @@ void createInertiaApp({
         );
     },
     progress: {
-        color: '#0f5f63',
+        color: '#233e88',
     },
 });
 

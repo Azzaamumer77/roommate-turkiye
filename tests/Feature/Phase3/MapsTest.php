@@ -13,7 +13,7 @@ const PIN = ['latitude' => 41.0137913, 'longitude' => 29.0876543];
 
 beforeEach(function () {
     $this->seed(RoleSeeder::class);
-    $this->publisher = user();
+    $this->publisher = user(['publisher_type' => 'owner']);
     $this->listing = publishedFlat($this->publisher);
     $this->property = $this->listing->property;
     $this->property->district->update(['latitude' => 40.99, 'longitude' => 29.03]);

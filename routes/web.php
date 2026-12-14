@@ -4,11 +4,13 @@ use App\Http\Controllers\Account\AccountController;
 use App\Http\Controllers\Account\InquiryController;
 use App\Http\Controllers\Account\ListingController as MyListingController;
 use App\Http\Controllers\Account\NotificationController;
+use App\Http\Controllers\Account\OnboardingController;
 use App\Http\Controllers\Account\PhotoController;
 use App\Http\Controllers\Account\PropertyController;
 use App\Http\Controllers\Account\UnitController;
 use App\Http\Controllers\Public\EventController;
 use App\Http\Controllers\Public\HomeController;
+use App\Http\Controllers\Public\InfoController;
 use App\Http\Controllers\Public\ListingCardController;
 use App\Http\Controllers\Public\ListingController;
 use App\Http\Controllers\Public\LocaleController;
@@ -16,6 +18,7 @@ use App\Http\Controllers\Public\LocationController;
 use App\Http\Controllers\Public\MediaController;
 use App\Http\Controllers\Public\SavedController;
 use App\Http\Controllers\Public\SearchController;
+use App\Http\Middleware\EnsurePublisherType;
 use App\Http\Middleware\RecordPageView;
 use App\Support\Locales;
 use Illuminate\Support\Facades\Route;
@@ -26,6 +29,9 @@ $public = function () {
     Route::get('ilanlar', SearchController::class)->name('search')->middleware(RecordPageView::class);
     Route::get('ilan/{slug}', [ListingController::class, 'show'])->name('listings.show')->middleware(RecordPageView::class);
     Route::get('kaydedilenler', SavedController::class)->name('saved');
+    foreach (InfoController::PAGES as $slug => $page) {
+        Route::get($slug, InfoController::class)->name("info.$page");
+    }
 };
 
 Route::group(['public_page' => true], $public);
@@ -47,7 +53,9 @@ require __DIR__.'/admin.php';
 
 // What publishers manage.
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::get('publish', [PropertyController::class, 'create'])->name('publish');
+    Route::get('publish', [PropertyController::class, 'create'])->middleware(EnsurePublisherType::class)->name('publish');
+    Route::get('my/onboarding', [OnboardingController::class, 'edit'])->name('my.onboarding');
+    Route::post('my/onboarding', [OnboardingController::class, 'update'])->name('my.onboarding.update');
 
     Route::prefix('my')->name('my.')->group(function () {
         Route::controller(MyListingController::class)->group(function () {
@@ -59,9 +67,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('listings/{listing}/status', 'status')->name('listings.status');
         });
         Route::controller(PropertyController::class)->group(function () {
-            Route::post('properties', 'store')->middleware('throttle:20,60,create')->name('properties.store');
+            Route::post('properties', 'store')->middleware(['throttle:20,60,create', EnsurePublisherType::class])->name('properties.store');
             Route::get('properties/{property}/edit', 'edit')->name('properties.edit');
             Route::patch('properties/{property}', 'update')->name('properties.update');
+            Route::delete('properties/{property}', 'destroy')->name('properties.destroy');
         });
         Route::controller(PhotoController::class)->group(function () {
             Route::post('properties/{property}/photos', 'store')->middleware('throttle:60,1,photos')->name('photos.store');
