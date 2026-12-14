@@ -3,6 +3,7 @@
 namespace App\Domains\Property\Models;
 
 use App\Domains\Listing\Models\Listing;
+use App\Domains\Media\Models\PropertyPhoto;
 use App\Domains\Occupancy\Models\ResidentCount;
 use App\Domains\Reference\Models\Amenity;
 use App\Domains\Reference\Models\District;
@@ -91,6 +92,15 @@ class Property extends Model
     public function listings(): HasMany
     {
         return $this->hasMany(Listing::class);
+    }
+
+    /** Cover first.
+     *
+     * @return HasMany<PropertyPhoto, $this>
+     */
+    public function photos(): HasMany
+    {
+        return $this->hasMany(PropertyPhoto::class)->orderBy('position')->orderBy('id');
     }
 
     /** @return HasMany<ResidentCount, $this> */

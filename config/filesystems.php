@@ -47,6 +47,22 @@ return [
             'report' => false,
         ],
 
+        // Property photos. Private: they are served through MediaController.
+        // For object storage such as Cloudflare R2 set MEDIA_DRIVER=s3 and the
+        // MEDIA_* values, and install league/flysystem-aws-s3-v3.
+        'media' => [
+            'driver' => env('MEDIA_DRIVER', 'local'),
+            'root' => env('MEDIA_DRIVER', 'local') === 'local' ? storage_path('app/private/media') : env('MEDIA_PREFIX', ''),
+            'key' => env('MEDIA_KEY'),
+            'secret' => env('MEDIA_SECRET'),
+            'region' => env('MEDIA_REGION', 'auto'),
+            'bucket' => env('MEDIA_BUCKET'),
+            'endpoint' => env('MEDIA_ENDPOINT'),
+            'visibility' => 'private',
+            'throw' => true,
+            'report' => true,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),

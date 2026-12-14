@@ -1,16 +1,23 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { Plus } from 'lucide-react';
+import { Thumb } from '@/components/rm/gallery';
 import { Chip, Container, EmptyState, Panel } from '@/components/rm/ui';
 import { Button } from '@/components/ui/button';
 import { useFormat } from '@/lib/format';
 import { usePublicPath, useT } from '@/lib/i18n';
 
 type Props = {
-    properties: { id: number; title: string; place: string }[];
+    properties: {
+        id: number;
+        title: string;
+        place: string;
+        image: string | null;
+    }[];
     listings: {
         id: number;
         title: string;
         slug: string;
+        image: string | null;
         rent: number;
         status: string;
         suspended: boolean;
@@ -53,12 +60,15 @@ export default function MyListings({ properties, listings }: Props) {
                 {listings.map((listing) => (
                     <Panel key={listing.id} className="grid gap-3">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                            <Link
-                                className="font-semibold underline"
-                                href={path(`/ilan/${listing.slug}`)}
-                            >
-                                <bdi>{listing.title}</bdi>
-                            </Link>
+                            <span className="flex min-w-0 items-center gap-3">
+                                <Thumb src={listing.image} />
+                                <Link
+                                    className="font-semibold underline"
+                                    href={path(`/ilan/${listing.slug}`)}
+                                >
+                                    <bdi>{listing.title}</bdi>
+                                </Link>
+                            </span>
                             <Chip>
                                 {t(
                                     listing.suspended
@@ -115,7 +125,8 @@ export default function MyListings({ properties, listings }: Props) {
                         key={property.id}
                         className="flex flex-wrap items-center justify-between gap-3"
                     >
-                        <div className="grid">
+                        <Thumb src={property.image} />
+                        <div className="me-auto grid">
                             <bdi className="font-semibold">
                                 {property.title}
                             </bdi>

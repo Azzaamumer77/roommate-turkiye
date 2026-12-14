@@ -1,4 +1,5 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
+import { Thumb } from '@/components/rm/gallery';
 import { Chip, EmptyState, Field, Panel, Select } from '@/components/rm/ui';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -16,6 +17,7 @@ type Action = {
 type Row = {
     id: number;
     title: string;
+    image?: string | null;
     details: (string | null)[];
     badges: string[];
     links: { label: string; url: string }[];
@@ -77,7 +79,12 @@ export default function Records({
                 {items.map((row) => (
                     <li key={row.id} className="grid gap-2 p-3">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                            <bdi className="font-medium">{row.title}</bdi>
+                            <span className="flex min-w-0 items-center gap-3">
+                                {row.image !== undefined && (
+                                    <Thumb src={row.image} />
+                                )}
+                                <bdi className="font-medium">{row.title}</bdi>
+                            </span>
                             <span className="flex flex-wrap gap-1">
                                 {row.badges.map((badge) => (
                                     <Chip key={badge}>{t(badge)}</Chip>

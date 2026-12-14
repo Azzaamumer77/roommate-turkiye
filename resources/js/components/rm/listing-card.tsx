@@ -1,5 +1,6 @@
 import { Link } from '@inertiajs/react';
 import { BedDouble, Heart, MapPin, Sparkles, Users } from 'lucide-react';
+import { NoPhotos } from '@/components/rm/gallery';
 import { Chip } from '@/components/rm/ui';
 import { useFavorites } from '@/hooks/use-saved';
 import { useFormat } from '@/lib/format';
@@ -68,14 +69,18 @@ export function ListingCard({ listing }: { listing: Listing }) {
     return (
         <article className="group relative flex min-w-0 flex-col overflow-hidden rounded-xl border bg-card shadow-xs transition hover:shadow-md">
             <div className="relative aspect-3/2 overflow-hidden bg-muted">
-                <img
-                    src={listing.images[0]}
-                    alt=""
-                    loading="lazy"
-                    width={1200}
-                    height={800}
-                    className="size-full object-cover transition duration-300 group-hover:scale-103"
-                />
+                {listing.images.length > 0 ? (
+                    <img
+                        src={listing.images[0].card}
+                        alt=""
+                        loading="lazy"
+                        width={1200}
+                        height={800}
+                        className="size-full object-cover transition duration-300 group-hover:scale-103"
+                    />
+                ) : (
+                    <NoPhotos />
+                )}
                 {listing.is_sample && (
                     <span className="absolute start-3 bottom-3">
                         <Chip className="bg-card/95 text-foreground">

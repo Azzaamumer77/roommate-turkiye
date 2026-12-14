@@ -1,3 +1,5 @@
+export type Picture = { large: string; card: string; thumb: string };
+
 export type ResidentGroup = { name: string; count: number };
 
 export type Listing = {
@@ -24,7 +26,7 @@ export type Listing = {
     min_months: number;
     match: number | null;
     match_factors: Record<string, number>;
-    images: string[];
+    images: Picture[];
     is_sample: boolean;
 };
 

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Account;
 
 use App\Domains\Listing\ListingStatus;
 use App\Domains\Listing\ListingWorkflow;
+use App\Domains\Media\Models\PropertyPhoto;
 use App\Domains\Occupancy\Models\ResidentCount;
 use App\Domains\Property\Models\Bed;
 use App\Domains\Property\Models\Property;
@@ -57,6 +58,7 @@ class PropertyController extends Controller
                 'amenities' => $property->amenities->pluck('id'),
                 'house_rules' => $property->houseRules->pluck('id'),
                 'universities' => $property->universities->pluck('id'),
+                'photos' => $property->photos->map(fn (PropertyPhoto $p) => ['id' => $p->id, 'uuid' => $p->uuid, ...$p->urls()])->values(),
                 'rooms' => $property->rooms->map(fn (Room $room) => [
                     ...$room->only(['id', 'name', 'room_type', 'is_private', 'gender_preference', 'capacity', 'is_available', 'furnished']),
                     'amenities' => $room->amenities->pluck('id'),
@@ -72,6 +74,7 @@ class PropertyController extends Controller
                 ],
             ],
             'options' => $this->options(),
+            'photoLimits' => ['count' => config('media.max_per_property'), 'kilobytes' => config('media.max_kilobytes')],
         ]);
     }
 

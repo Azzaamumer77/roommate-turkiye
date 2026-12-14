@@ -1,7 +1,8 @@
 import { Head, Link } from '@inertiajs/react';
 import { Check, ExternalLink, MapPin, ShieldAlert } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { ContactDialog } from '@/components/rm/contact-dialog';
+import { Gallery } from '@/components/rm/gallery';
 import { FavoriteButton, MatchBadge } from '@/components/rm/listing-card';
 import { ShareDialog } from '@/components/rm/share-dialog';
 import { Bars, Chip, Container, Panel } from '@/components/rm/ui';
@@ -10,7 +11,6 @@ import { ReportDialog } from '@/components/rm/report-dialog';
 import { recordRecent } from '@/hooks/use-saved';
 import { useFormat } from '@/lib/format';
 import { usePublicPath, useT } from '@/lib/i18n';
-import { cn } from '@/lib/utils';
 import type { ListingDetail } from '@/types/listing';
 
 type Props = { listing: ListingDetail; isPublic: boolean };
@@ -26,7 +26,6 @@ export default function ListingPage({ listing, isPublic }: Props) {
     const t = useT();
     const format = useFormat();
     const path = usePublicPath();
-    const [image, setImage] = useState(0);
     const title = `${t(`category.${listing.category}`)} · ${listing.neighborhood}`;
     const { household } = listing;
 
@@ -130,34 +129,7 @@ export default function ListingPage({ listing, isPublic }: Props) {
 
                 <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
                     <div className="grid min-w-0 gap-6">
-                        <div className="grid gap-2">
-                            <img
-                                src={listing.images[image]}
-                                alt={t('listing.photo', { number: image + 1 })}
-                                width={1200}
-                                height={800}
-                                className="aspect-3/2 w-full rounded-xl object-cover"
-                            />
-                            <div className="grid grid-cols-3 gap-2">
-                                {listing.images.map((src, index) => (
-                                    <button
-                                        key={src}
-                                        type="button"
-                                        onClick={() => setImage(index)}
-                                        aria-label={t('listing.photo', {
-                                            number: index + 1,
-                                        })}
-                                        aria-pressed={image === index}
-                                        className={cn(
-                                            'overflow-hidden rounded-lg border-2 border-transparent',
-                                            image === index && 'border-primary',
-                                        )}
-                                    >
-                                        <img src={src} alt="" />
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
+                        <Gallery images={listing.images} alt={title} />
 
                         <Panel className="grid gap-3">
                             <h2 className="text-lg font-semibold">

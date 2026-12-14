@@ -107,7 +107,7 @@ class MarketplaceController extends Controller
     public function properties(Request $request): Response
     {
         $archived = $request->query('status') === 'archived';
-        $query = Property::query()->with(['owner', 'district', 'province', 'type', 'residentsUpdatedBy'])->withCount('listings', 'rooms')
+        $query = Property::query()->with(['owner', 'district', 'province', 'type', 'residentsUpdatedBy', 'photos'])->withCount('listings', 'rooms')
             ->when($archived, fn (Builder $q) => $q->whereNotNull('archived_at'), fn (Builder $q) => $q->whereNull('archived_at'))
             ->latest('id');
         $this->search($query, $request, ['title'], 'owner');
@@ -115,6 +115,7 @@ class MarketplaceController extends Controller
         return $this->render($request, 'properties', $query->paginate(self::PER_PAGE)->withQueryString(), fn (Property $p) => [
             'id' => $p->id,
             'title' => $p->title,
+            'image' => $p->photos->first()?->url('thumb'),
             'details' => [
                 $p->type?->label(), $p->district->label().', '.$p->province->label(), $p->owner->name,
                 $p->residents_total === null ? null : strtr(__('ui')['household.total'], [':count' => (string) $p->residents_total]),
@@ -226,6 +227,7 @@ class MarketplaceController extends Controller
         return [
             'id' => $l->id,
             'title' => $l->title,
+            'image' => $l->property->photos->first()?->url('thumb'),
             'details' => [$l->type->label(), $l->property->district->label(), number_format((float) $l->rent, 0, ',', '.').' TL', $l->publisher->name],
             'badges' => array_values(array_filter([
                 'status.'.$l->status->value,

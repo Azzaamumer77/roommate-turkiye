@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Account\AccountController;
 use App\Http\Controllers\Account\ListingController as MyListingController;
+use App\Http\Controllers\Account\PhotoController;
 use App\Http\Controllers\Account\PropertyController;
 use App\Http\Controllers\Account\UnitController;
 use App\Http\Controllers\Public\EventController;
@@ -10,6 +11,7 @@ use App\Http\Controllers\Public\ListingCardController;
 use App\Http\Controllers\Public\ListingController;
 use App\Http\Controllers\Public\LocaleController;
 use App\Http\Controllers\Public\LocationController;
+use App\Http\Controllers\Public\MediaController;
 use App\Http\Controllers\Public\SavedController;
 use App\Http\Controllers\Public\SearchController;
 use App\Support\Locales;
@@ -58,6 +60,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('properties/{property}/edit', 'edit')->name('properties.edit');
             Route::patch('properties/{property}', 'update')->name('properties.update');
         });
+        Route::controller(PhotoController::class)->group(function () {
+            Route::post('properties/{property}/photos', 'store')->middleware('throttle:60,1,photos')->name('photos.store');
+            Route::patch('properties/{property}/photos/order', 'order')->name('photos.order');
+            Route::delete('photos/{photo}', 'destroy')->name('photos.destroy');
+        });
         Route::controller(UnitController::class)->group(function () {
             Route::post('properties/{property}/rooms', 'storeRoom')->name('rooms.store');
             Route::patch('rooms/{room}', 'updateRoom')->name('rooms.update');
@@ -76,5 +83,6 @@ Route::middleware('throttle:120,1,locations')->controller(LocationController::cl
 });
 
 Route::get('listing-cards', ListingCardController::class)->middleware('throttle:60,1,cards')->name('listings.cards');
+Route::get('media/{photo}/{variant}.webp', MediaController::class)->whereIn('variant', ['large', 'card', 'thumb'])->name('media');
 Route::post('events', EventController::class)->middleware('throttle:60,1,events')->name('events');
 Route::post('listings/{listing}/report', [ListingController::class, 'report'])->middleware('throttle:5,10,report')->name('listings.report');

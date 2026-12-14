@@ -33,10 +33,11 @@ class ListingController extends Controller
 
         return Inertia::render('account/listings', [
             'properties' => Property::query()->where('owner_id', $userId)->whereNull('archived_at')
-                ->with(['district', 'province'])->latest('id')->get()
+                ->with(['district', 'province', 'photos'])->latest('id')->get()
                 ->map(fn (Property $p) => [
                     'id' => $p->id,
                     'title' => $p->title,
+                    'image' => $p->photos->first()?->url('thumb'),
                     'place' => $p->district->label().', '.$p->province->label(),
                 ]),
             'listings' => Listing::query()->where('publisher_id', $userId)->whereNull('archived_at')
@@ -44,6 +45,7 @@ class ListingController extends Controller
                 ->map(fn (Listing $l) => [
                     'id' => $l->id,
                     'title' => $l->title,
+                    'image' => $l->property->photos->first()?->url('thumb'),
                     'slug' => $presenter->slug($l),
                     'rent' => (float) $l->rent,
                     'status' => $l->status->value,

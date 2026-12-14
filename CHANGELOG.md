@@ -1,5 +1,17 @@
 # Changelog
 
+## Phase 3A: property photos (2026-12-14)
+
+### Added
+
+- Photo upload, cover, ordering and deletion, with WebP versions and private storage.
+- Gallery with full-size view; covers in search cards and management lists.
+
+### Changed
+
+- Real listings without photos show "No photos yet". Only sample records keep the illustrations.
+- The empty amenities card no longer appears.
+
 ## Publisher-reported resident statistics (2026-12-14)
 
 ### Added

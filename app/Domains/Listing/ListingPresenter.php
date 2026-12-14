@@ -3,6 +3,7 @@
 namespace App\Domains\Listing;
 
 use App\Domains\Listing\Models\Listing;
+use App\Domains\Media\Models\PropertyPhoto;
 use App\Domains\Occupancy\HouseholdSummary;
 use App\Domains\Property\Models\Bed;
 use App\Domains\Property\Models\Property;
@@ -18,7 +19,7 @@ final class ListingPresenter
 {
     public const RELATIONS = [
         'type', 'publisher', 'property.province', 'property.district', 'property.neighborhood',
-        'property.rooms.beds', 'property.universities:id',
+        'property.rooms.beds', 'property.universities:id', 'property.photos',
     ];
 
     public function __construct(private readonly HouseholdSummary $household) {}
@@ -60,8 +61,7 @@ final class ListingPresenter
             // Compatibility needs the questionnaire of a later phase.
             'match' => null,
             'match_factors' => (object) [],
-            // Photo uploads arrive in the media phase.
-            'images' => array_map(fn (int $n) => '/preview/scene-'.(($listing->id + $n) % 6 + 1).'.png', [0, 1, 2]),
+            'images' => $this->images($listing),
             'is_sample' => (bool) $listing->is_sample,
         ];
     }
@@ -86,6 +86,27 @@ final class ListingPresenter
                 'languages' => $this->named($summary['languages'], Language::class),
             ],
         ];
+    }
+
+    /**
+     * The home's photos, cover first. Sample records without photos keep the
+     * illustrations; a real listing without photos has none.
+     *
+     * @return list<array{large: string, card: string, thumb: string}>
+     */
+    private function images(Listing $listing): array
+    {
+        $photos = $listing->property->photos;
+
+        if ($photos->isNotEmpty() || ! $listing->is_sample) {
+            return array_values($photos->map(fn (PropertyPhoto $p) => $p->urls())->all());
+        }
+
+        return array_map(function (int $n) use ($listing) {
+            $scene = '/preview/scene-'.(($listing->id + $n) % 6 + 1).'.png';
+
+            return ['large' => $scene, 'card' => $scene, 'thumb' => $scene];
+        }, [0, 1, 2]);
     }
 
     public function slug(Listing $listing): string

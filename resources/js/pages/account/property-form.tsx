@@ -2,6 +2,8 @@ import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import { Checks, SelectField, TextField } from '@/components/rm/form';
 import { LocationSelect } from '@/components/rm/location-select';
 import type { Option } from '@/components/rm/location-select';
+import { PhotoManager } from '@/components/rm/photo-manager';
+import type { Photo } from '@/components/rm/photo-manager';
 import { Rooms } from '@/components/rm/property-units';
 import type { Room } from '@/components/rm/property-units';
 import { ResidentRows } from '@/components/rm/residents-field';
@@ -33,6 +35,7 @@ type Property = {
     amenities: number[];
     house_rules: number[];
     universities: number[];
+    photos: Photo[];
     rooms: Room[];
     residents_total: number | null;
     resident_universities: ResidentRow[];
@@ -43,6 +46,7 @@ type Property = {
 
 type Props = {
     property: Property | null;
+    photoLimits?: { count: number; kilobytes: number };
     options: Record<
         | 'types'
         | 'provinces'
@@ -59,7 +63,11 @@ type Props = {
 const text = (value: string | number | null | undefined) =>
     value === null || value === undefined ? '' : String(value);
 
-export default function PropertyForm({ property, options }: Props) {
+export default function PropertyForm({
+    property,
+    options,
+    photoLimits,
+}: Props) {
     const t = useT();
     const format = useFormat();
     const { errors: pageErrors } = usePage().props;
@@ -149,6 +157,18 @@ export default function PropertyForm({ property, options }: Props) {
                 {pageErrors.rule && (
                     <p role="alert" className="text-sm text-destructive">
                         {pageErrors.rule}
+                    </p>
+                )}
+
+                {property && photoLimits ? (
+                    <PhotoManager
+                        propertyId={property.id}
+                        photos={property.photos}
+                        limits={photoLimits}
+                    />
+                ) : (
+                    <p className="text-sm text-muted-foreground">
+                        {t('media.save_first')}
                     </p>
                 )}
 

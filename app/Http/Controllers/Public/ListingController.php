@@ -44,7 +44,7 @@ class ListingController extends Controller
         $price = number_format((float) $listing->rent, 0, ',', '.').' TL';
 
         return Inertia::render('public/listing', ['listing' => $data, 'isPublic' => $visible])
-            ->withViewData('seo', Seo::page($path, $title.' · '.$price, $data['description'], $data['images'][0]));
+            ->withViewData('seo', Seo::page($path, $title.' · '.$price, $data['description'], $data['images'][0]['large'] ?? null));
     }
 
     public function report(Request $request, Listing $listing): RedirectResponse

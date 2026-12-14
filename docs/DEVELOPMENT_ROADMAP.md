@@ -1,6 +1,6 @@
 # Development Roadmap
 
-Status: **Phases 1 and 2 complete; Phase 3 not started** (2026-12-14)
+Status: **Phases 1 and 2 complete; Phase 3A (photos) done; 3B not started** (2026-12-14)
 
 | Phase | Content | Depends on |
 |---|---|---|
