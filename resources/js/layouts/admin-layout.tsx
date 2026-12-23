@@ -1,144 +1,177 @@
 import { Link, usePage } from '@inertiajs/react';
 import { DirectionProvider } from '@radix-ui/react-direction';
 import {
-    Building,
-    Building2,
-    ChartColumn,
-    Flag,
-    Earth,
-    GraduationCap,
-    History,
-    LayoutDashboard,
-    MapPinned,
-    MessagesSquare,
-    Settings,
-    UserCog,
-    Users,
+    Bell,
+    ExternalLink,
+    Menu,
+    PanelLeftClose,
+    PanelLeftOpen,
+    X,
 } from 'lucide-react';
-import type { PropsWithChildren } from 'react';
-import { LanguageSwitcher, Logo } from '@/components/rm/brand';
+import { type PropsWithChildren, useLayoutEffect, useState } from 'react';
+import { current, groups } from '@/components/admin/navigation';
+import { AdminSidebar } from '@/components/admin/sidebar';
+import { LanguageSwitcher } from '@/components/rm/brand';
+import { Button } from '@/components/ui/button';
+import {
+    Sheet,
+    SheetClose,
+    SheetContent,
+    SheetDescription,
+    SheetTitle,
+} from '@/components/ui/sheet';
 import { useLocale, useT } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
-/** [section, permission needed to see it, icon] grouped for the sidebar. */
-const groups = [
-    ['overview', [['overview', 'admin.access', LayoutDashboard]]],
-    [
-        'people',
-        [
-            ['users', 'users.view', UserCog],
-            ['publishers', 'listings.manage', Users],
-        ],
-    ],
-    [
-        'marketplace',
-        [
-            ['properties', 'listings.manage', Building],
-            ['listings', 'listings.manage', Building2],
-            ['moderation', 'listings.manage', Flag],
-            ['inquiries', 'inquiries.support', MessagesSquare],
-        ],
-    ],
-    [
-        'reference',
-        [
-            ['universities', 'reference.manage', GraduationCap],
-            ['nationalities', 'reference.manage', Earth],
-            ['locations', 'reference.manage', MapPinned],
-        ],
-    ],
-    [
-        'system',
-        [
-            ['analytics', 'analytics.view', ChartColumn],
-            ['activity', 'settings.manage', History],
-            ['settings', 'settings.manage', Settings],
-        ],
-    ],
-] as const;
+const STORED = 'admin-sidebar-collapsed';
 
 export default function AdminLayout({ children }: PropsWithChildren) {
     const t = useT();
     const { dir } = useLocale();
     const { url, props } = usePage();
-    const current = url.split('?')[0].split('/')[2] ?? 'overview';
-    const may = (permission: string) =>
-        props.auth.permissions.includes(permission);
+    const section = current(url);
+    const group = groups.find(([, items]) =>
+        items.some(([name]) => name === section),
+    )?.[0];
+    const [drawer, setDrawer] = useState(false);
+    const [collapsed, setCollapsed] = useState(
+        () =>
+            typeof window !== 'undefined' &&
+            window.localStorage.getItem(STORED) === '1',
+    );
+
+    // Switches the colour tokens in app.css on for the admin area only.
+    useLayoutEffect(() => {
+        document.documentElement.dataset.area = 'admin';
+
+        return () => {
+            delete document.documentElement.dataset.area;
+        };
+    }, []);
+
+    const toggle = () => {
+        window.localStorage.setItem(STORED, collapsed ? '0' : '1');
+        setCollapsed(!collapsed);
+    };
+
+    const toggleLabel = t(
+        collapsed ? 'admin.expand_menu' : 'admin.collapse_menu',
+    );
+    const ToggleIcon = collapsed ? PanelLeftOpen : PanelLeftClose;
 
     return (
         <DirectionProvider dir={dir}>
-            <div className="min-h-svh bg-muted lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
-                <aside className="border-b bg-sidebar lg:border-e lg:border-b-0">
-                    <div className="flex items-center justify-between gap-3 p-4">
-                        <Logo />
-                        <span className="lg:hidden">
-                            <LanguageSwitcher />
-                        </span>
-                    </div>
-                    <nav
-                        aria-label={t('admin.title')}
-                        className="flex gap-1 overflow-x-auto px-3 pb-3 lg:grid lg:gap-4 lg:overflow-visible"
-                    >
-                        {groups.map(([group, items]) => {
-                            const visible = items.filter(([, p]) => may(p));
-
-                            return (
-                                visible.length > 0 && (
-                                    <div
-                                        key={group}
-                                        className="flex gap-1 lg:grid"
-                                    >
-                                        <p className="hidden px-3 pb-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase lg:block">
-                                            {t(`admin.group_${group}`)}
-                                        </p>
-                                        {visible.map(([section, , Icon]) => (
-                                            <Link
-                                                key={section}
-                                                href={
-                                                    section === 'overview'
-                                                        ? '/admin'
-                                                        : `/admin/${section}`
-                                                }
-                                                aria-current={
-                                                    current === section
-                                                        ? 'page'
-                                                        : undefined
-                                                }
-                                                className={cn(
-                                                    'flex shrink-0 items-center gap-2 rounded-md px-3 py-2 text-sm font-medium whitespace-nowrap hover:bg-accent',
-                                                    current === section &&
-                                                        'bg-primary text-primary-foreground hover:bg-primary',
-                                                )}
-                                            >
-                                                <Icon
-                                                    className="size-4"
-                                                    aria-hidden
-                                                />
-                                                {t(`admin.${section}`)}
-                                            </Link>
-                                        ))}
-                                    </div>
-                                )
-                            );
-                        })}
-                    </nav>
+            <div
+                className={cn(
+                    'admin-shell min-h-svh bg-background lg:grid',
+                    collapsed
+                        ? 'lg:grid-cols-[4.5rem_minmax(0,1fr)]'
+                        : 'lg:grid-cols-[16.5rem_minmax(0,1fr)]',
+                )}
+            >
+                <aside className="sticky top-0 hidden h-svh bg-sidebar lg:block">
+                    <AdminSidebar collapsed={collapsed} />
                 </aside>
+
+                <Sheet open={drawer} onOpenChange={setDrawer}>
+                    <SheetContent
+                        side={dir === 'rtl' ? 'right' : 'left'}
+                        className="w-72 gap-0 border-0 bg-sidebar p-0 [&>button:last-child]:hidden"
+                    >
+                        <SheetTitle className="sr-only">
+                            {t('admin.title')}
+                        </SheetTitle>
+                        <SheetDescription className="sr-only">
+                            {t('admin.menu')}
+                        </SheetDescription>
+                        <SheetClose
+                            aria-label={t('admin.close_menu')}
+                            className="absolute end-3 top-4 z-10 grid size-9 place-items-center rounded-md text-sidebar-foreground hover:bg-sidebar-accent"
+                        >
+                            <X className="size-5" aria-hidden />
+                        </SheetClose>
+                        <AdminSidebar onNavigate={() => setDrawer(false)} />
+                    </SheetContent>
+                </Sheet>
+
                 <div className="min-w-0">
-                    <header className="flex flex-wrap items-center justify-between gap-3 border-b bg-background px-4 py-3 sm:px-6">
-                        <p className="font-semibold">{t('admin.title')}</p>
-                        <div className="flex items-center gap-4 text-sm">
-                            <Link href="/dashboard" className="hover:underline">
-                                {t('nav.account')}
-                            </Link>
-                            <Link href="/" className="hover:underline">
-                                {t('admin.back_to_site')}
-                            </Link>
-                            <span className="hidden lg:block">
-                                <LanguageSwitcher />
+                    <header className="sticky top-0 z-30 flex items-center gap-1 border-b bg-card px-3 py-2.5 sm:gap-2 sm:px-6">
+                        <Button
+                            variant="ghost"
+                            size="icon"
+                            className="lg:hidden"
+                            onClick={() => setDrawer(true)}
+                            aria-label={t('admin.menu')}
+                            data-test="admin-menu"
+                        >
+                            <Menu aria-hidden />
+                        </Button>
+                        <Button
+                            variant="ghost"
+                            size="icon"
+                            className="hidden lg:inline-flex"
+                            onClick={toggle}
+                            aria-label={toggleLabel}
+                            title={toggleLabel}
+                        >
+                            <ToggleIcon
+                                className="rtl:-scale-x-100"
+                                aria-hidden
+                            />
+                        </Button>
+                        <nav
+                            aria-label={t('admin.breadcrumb')}
+                            className="min-w-0 flex-1 truncate text-sm text-muted-foreground"
+                        >
+                            <span className="hidden sm:inline">
+                                <Link href="/admin" className="hover:underline">
+                                    {t('admin.title')}
+                                </Link>
+                                {group && group !== 'overview' && (
+                                    <span> / {t(`admin.group_${group}`)}</span>
+                                )}
+                                <span> / </span>
                             </span>
-                        </div>
+                            <span
+                                className="font-semibold text-foreground"
+                                aria-current="page"
+                            >
+                                {t(`admin.${section}`)}
+                            </span>
+                        </nav>
+                        <Button variant="ghost" size="sm" asChild>
+                            <Link href="/" aria-label={t('admin.back_to_site')}>
+                                <ExternalLink aria-hidden />
+                                <span className="hidden md:inline">
+                                    {t('admin.back_to_site')}
+                                </span>
+                            </Link>
+                        </Button>
+                        <Button
+                            variant="ghost"
+                            size="icon"
+                            className="relative"
+                            asChild
+                        >
+                            <Link
+                                href="/notifications"
+                                aria-label={
+                                    props.unread
+                                        ? `${t('notify.title')} (${props.unread})`
+                                        : t('notify.title')
+                                }
+                            >
+                                <Bell aria-hidden />
+                                {props.unread > 0 && (
+                                    <span className="absolute end-1.5 top-1.5 size-2 rounded-full bg-destructive" />
+                                )}
+                            </Link>
+                        </Button>
+                        <LanguageSwitcher />
                     </header>
-                    <main className="grid gap-6 p-4 sm:p-6">{children}</main>
+                    <main className="mx-auto grid w-full max-w-[90rem] content-start gap-5 p-4 sm:p-6">
+                        {children}
+                    </main>
                 </div>
             </div>
         </DirectionProvider>

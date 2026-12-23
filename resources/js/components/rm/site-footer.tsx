@@ -75,6 +75,7 @@ export function SiteFooter() {
                                 <li key={href}>
                                     <Link
                                         href={href}
+                                        prefetch="click"
                                         className="text-muted-foreground hover:text-primary"
                                     >
                                         {t(label)}

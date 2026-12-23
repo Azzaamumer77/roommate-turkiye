@@ -1,6 +1,6 @@
-import { Head, Link } from '@inertiajs/react';
-import { EmptyState, Panel } from '@/components/rm/ui';
-import { Button } from '@/components/ui/button';
+import { Head } from '@inertiajs/react';
+import { History } from 'lucide-react';
+import { Card, NoData, PageHeader, Pager } from '@/components/admin/ui';
 import { useT } from '@/lib/i18n';
 
 type Props = {
@@ -24,59 +24,61 @@ export default function Activity({ rows }: Props) {
     return (
         <>
             <Head title={t('admin.activity')} />
-            <h1 className="text-2xl font-bold">{t('admin.activity')}</h1>
-            <p className="text-sm text-muted-foreground">
-                {t('admin.activity_note')}
-            </p>
-            {rows.data.length ? (
-                <Panel className="overflow-x-auto p-0 sm:p-0">
-                    <table className="w-full min-w-160 text-sm">
-                        <tbody className="divide-y">
+            <PageHeader
+                icon={History}
+                title={t('admin.activity')}
+                description={t('admin.activity_note')}
+            />
+            <Card className="admin-table-wrap overflow-hidden p-0 sm:p-0">
+                {rows.data.length ? (
+                    <table className="admin-table">
+                        <thead>
+                            <tr>
+                                <th>{t('admin.col_date')}</th>
+                                <th>{t('admin.col_actor')}</th>
+                                <th>{t('admin.col_action')}</th>
+                                <th>{t('admin.col_details')}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
                             {rows.data.map((row) => (
                                 <tr key={row.id}>
                                     <td
-                                        className="p-3 whitespace-nowrap"
-                                        dir="ltr"
+                                        data-label={t('admin.col_date')}
+                                        className="tabular-nums md:whitespace-nowrap"
                                     >
-                                        {row.created_at}
-                                    </td>
-                                    <td className="p-3 font-medium">
-                                        <bdi>{row.actor ?? '—'}</bdi>
-                                    </td>
-                                    <td className="p-3" dir="ltr">
-                                        {row.action}
-                                        {row.target && ` #${row.target}`}
+                                        <bdi dir="ltr">{row.created_at}</bdi>
                                     </td>
                                     <td
-                                        className="p-3 text-muted-foreground"
-                                        dir="ltr"
+                                        data-label={t('admin.col_actor')}
+                                        className="font-semibold"
                                     >
-                                        {row.details}
+                                        <bdi>{row.actor ?? '—'}</bdi>
+                                    </td>
+                                    <td data-label={t('admin.col_action')}>
+                                        <code
+                                            dir="ltr"
+                                            className="rounded-md bg-muted px-1.5 py-0.5 text-xs"
+                                        >
+                                            {row.action}
+                                            {row.target && ` #${row.target}`}
+                                        </code>
+                                    </td>
+                                    <td
+                                        data-label={t('admin.col_details')}
+                                        className="break-all text-muted-foreground"
+                                    >
+                                        <bdi dir="ltr">{row.details}</bdi>
                                     </td>
                                 </tr>
                             ))}
                         </tbody>
                     </table>
-                </Panel>
-            ) : (
-                <EmptyState title={t('search.empty')} />
-            )}
-            <div className="flex gap-2">
-                {rows.prev_page_url && (
-                    <Button variant="outline" asChild>
-                        <Link href={rows.prev_page_url}>
-                            {t('publish.back')}
-                        </Link>
-                    </Button>
+                ) : (
+                    <NoData icon={History} title={t('search.empty')} />
                 )}
-                {rows.next_page_url && (
-                    <Button variant="outline" asChild>
-                        <Link href={rows.next_page_url}>
-                            {t('publish.next')}
-                        </Link>
-                    </Button>
-                )}
-            </div>
+            </Card>
+            <Pager previous={rows.prev_page_url} next={rows.next_page_url} />
         </>
     );
 }

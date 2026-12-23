@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { AreaMap } from '@/components/rm/area-map';
 import { ContactDialog } from '@/components/rm/contact-dialog';
 import { Gallery } from '@/components/rm/gallery';
+import { NearbyPlaces } from '@/components/rm/nearby-places';
 import { FavoriteButton, MatchBadge } from '@/components/rm/listing-card';
 import { ShareDialog } from '@/components/rm/share-dialog';
 import {
@@ -308,6 +309,8 @@ export default function ListingPage({
                                 </div>
                             )}
                         </Panel>
+
+                        <NearbyPlaces key={listing.id} listingId={listing.id} />
                     </div>
 
                     <aside className="grid gap-4 lg:sticky lg:top-24">

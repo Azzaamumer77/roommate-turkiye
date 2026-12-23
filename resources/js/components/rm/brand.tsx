@@ -6,7 +6,11 @@ export function Logo() {
     const path = usePublicPath();
 
     return (
-        <Link href={path('/')} className="flex shrink-0 items-center gap-2.5">
+        <Link
+            href={path('/')}
+            prefetch="click"
+            className="flex shrink-0 items-center gap-2.5"
+        >
             <img src="/favicon.svg" alt="" width={36} height={36} />
             <span
                 dir="ltr"

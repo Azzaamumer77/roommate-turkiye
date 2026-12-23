@@ -1,6 +1,15 @@
 import { Head, Link, router, useForm } from '@inertiajs/react';
+import { Earth, GraduationCap, MapPinned, Search, Upload } from 'lucide-react';
 import { useState } from 'react';
-import { Chip, Field, Panel, Select } from '@/components/rm/ui';
+import {
+    Card,
+    CardTitle,
+    NoData,
+    PageHeader,
+    Pager,
+    StatusBadge,
+} from '@/components/admin/ui';
+import { Field, Select } from '@/components/rm/ui';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useFormat } from '@/lib/format';
@@ -74,23 +83,41 @@ export default function Reference({
               ? `/admin/locations?district=${row.id}`
               : null;
 
+    const icon =
+        kind === 'universities'
+            ? GraduationCap
+            : kind === 'nationalities'
+              ? Earth
+              : MapPinned;
+
     return (
         <>
             <Head title={t(`reference.${kind}`)} />
-            <h1 className="text-2xl font-bold">
-                {t(`reference.${kind}`)}
-                {parent && <span> · {parent.name}</span>}
-            </h1>
+            <PageHeader
+                icon={icon}
+                title={
+                    <>
+                        {t(`reference.${kind}`)}
+                        {parent && <span> · {parent.name}</span>}
+                    </>
+                }
+                description={t('admin.reference_intro')}
+            >
+                <p className="text-sm font-semibold text-muted-foreground">
+                    {t('search.results', { count: format.number(rows.total) })}
+                </p>
+            </PageHeader>
 
-            <nav className="flex flex-wrap gap-2">
+            <nav className="admin-card flex flex-wrap gap-1 p-1.5">
                 {kinds.map((key) => (
                     <Button
                         key={key}
                         size="sm"
-                        variant={key === kind ? 'default' : 'outline'}
+                        variant={key === kind ? 'default' : 'ghost'}
                         asChild
                     >
                         <Link
+                            aria-current={key === kind ? 'page' : undefined}
                             href={
                                 key === 'provinces'
                                     ? '/admin/locations'
@@ -105,7 +132,7 @@ export default function Reference({
 
             {parent && (
                 <Link
-                    className="text-sm underline"
+                    className="w-fit text-sm font-medium text-primary hover:underline"
                     href={
                         parent.up
                             ? `/admin/locations?province=${parent.up}`
@@ -116,81 +143,103 @@ export default function Reference({
                 </Link>
             )}
 
-            <form
-                className="flex flex-wrap items-end gap-3"
-                onSubmit={(e) => {
-                    e.preventDefault();
-                    const data = new FormData(e.currentTarget);
-                    router.get(
-                        window.location.pathname,
-                        {
-                            ...(parent?.province && {
-                                province: parent.province,
-                            }),
-                            ...(parent?.district && {
-                                district: parent.district,
-                            }),
-                            q: (data.get('q') as string) ?? '',
-                            status: (data.get('status') as string) ?? '',
-                        },
-                        { preserveState: true },
-                    );
-                }}
-            >
-                <Field label={t('nav.search')}>
-                    <Input name="q" defaultValue={filters.q} />
-                </Field>
-                <Field label={t('admin.col_status')}>
-                    <Select name="status" defaultValue={filters.status ?? ''}>
-                        <option value="">{t('filter.any')}</option>
-                        <option value="active">{t('admin.active')}</option>
-                        <option value="inactive">{t('admin.inactive')}</option>
-                    </Select>
-                </Field>
-                <Button type="submit">{t('nav.search')}</Button>
-            </form>
-
-            {creatable && (
+            <Card className="flex flex-wrap items-end justify-between gap-4">
                 <form
+                    key={kind}
                     className="flex flex-wrap items-end gap-3"
                     onSubmit={(e) => {
                         e.preventDefault();
-                        add.post(`/admin/reference/${kind}`, {
-                            preserveScroll: true,
-                            onSuccess: () => add.reset(),
-                        });
+                        const data = new FormData(e.currentTarget);
+                        router.get(
+                            window.location.pathname,
+                            {
+                                ...(parent?.province && {
+                                    province: parent.province,
+                                }),
+                                ...(parent?.district && {
+                                    district: parent.district,
+                                }),
+                                q: (data.get('q') as string) ?? '',
+                                status: (data.get('status') as string) ?? '',
+                            },
+                            { preserveState: true },
+                        );
                     }}
                 >
-                    <Field label={t('admin.col_name')}>
+                    <Field label={t('nav.search')}>
                         <Input
-                            required
-                            value={add.data.name}
-                            onChange={(e) =>
-                                add.setData('name', e.target.value)
-                            }
+                            name="q"
+                            type="search"
+                            defaultValue={filters.q}
                         />
                     </Field>
-                    <Button variant="outline" disabled={add.processing}>
-                        {t('admin.add')}
+                    <Field label={t('admin.col_status')}>
+                        <Select
+                            name="status"
+                            defaultValue={filters.status ?? ''}
+                        >
+                            <option value="">{t('filter.any')}</option>
+                            <option value="active">{t('admin.active')}</option>
+                            <option value="inactive">
+                                {t('admin.inactive')}
+                            </option>
+                        </Select>
+                    </Field>
+                    <Button type="submit" className="h-10">
+                        <Search aria-hidden />
+                        {t('nav.search')}
                     </Button>
-                    <p className="text-sm text-destructive">
-                        {add.errors.name}
-                    </p>
                 </form>
-            )}
 
-            <p className="text-sm text-muted-foreground">
-                {t('search.results', { count: format.number(rows.total) })}
-            </p>
-            <Panel className="p-0 sm:p-0">
+                {creatable && (
+                    <form
+                        className="flex flex-wrap items-end gap-3"
+                        onSubmit={(e) => {
+                            e.preventDefault();
+                            add.post(`/admin/reference/${kind}`, {
+                                preserveScroll: true,
+                                onSuccess: () => add.reset(),
+                            });
+                        }}
+                    >
+                        <Field label={t('admin.col_name')}>
+                            <Input
+                                required
+                                value={add.data.name}
+                                onChange={(e) =>
+                                    add.setData('name', e.target.value)
+                                }
+                            />
+                        </Field>
+                        <Button
+                            variant="outline"
+                            className="h-10"
+                            disabled={add.processing}
+                        >
+                            {t('admin.add')}
+                        </Button>
+                        {add.errors.name && (
+                            <p className="text-sm text-destructive">
+                                {add.errors.name}
+                            </p>
+                        )}
+                    </form>
+                )}
+            </Card>
+
+            <Card className="overflow-hidden p-0 sm:p-0">
+                {rows.data.length === 0 && <NoData title={t('search.empty')} />}
                 <ul className="divide-y">
                     {rows.data.map((row) => (
-                        <li key={row.id} className="grid gap-3 p-3">
+                        <li
+                            key={row.id}
+                            className="grid gap-3 px-4 py-2.5 hover:bg-muted"
+                        >
                             <div className="flex flex-wrap items-center justify-between gap-2">
-                                <span className="font-medium">
+                                <span className="min-w-0 text-sm font-semibold">
                                     {childUrl(row) ? (
                                         <Link
-                                            className="underline"
+                                            className="text-primary hover:underline"
                                             href={childUrl(row)!}
                                         >
                                             <bdi>{row.name}</bdi>
@@ -200,16 +249,17 @@ export default function Reference({
                                     )}
                                 </span>
                                 <span className="flex flex-wrap items-center gap-2">
-                                    <Chip>
-                                        {t(
+                                    <StatusBadge
+                                        status={
                                             row.is_active
                                                 ? 'admin.active'
-                                                : 'admin.inactive',
-                                        )}
-                                    </Chip>
+                                                : 'admin.inactive'
+                                        }
+                                    />
                                     <Button
                                         size="sm"
                                         variant="outline"
+                                        aria-expanded={editing === row.id}
                                         onClick={() => {
                                             setEditing(
                                                 editing === row.id
@@ -242,7 +292,7 @@ export default function Reference({
                             </div>
                             {editing === row.id && (
                                 <form
-                                    className="grid gap-3 sm:grid-cols-3"
+                                    className="grid gap-3 rounded-lg border bg-muted p-3 sm:grid-cols-3"
                                     onSubmit={(e) => {
                                         e.preventDefault();
                                         names.patch(
@@ -284,31 +334,16 @@ export default function Reference({
                         </li>
                     ))}
                 </ul>
-            </Panel>
-            <div className="flex gap-2">
-                {rows.prev_page_url && (
-                    <Button variant="outline" asChild>
-                        <Link href={rows.prev_page_url}>
-                            {t('publish.back')}
-                        </Link>
-                    </Button>
-                )}
-                {rows.next_page_url && (
-                    <Button variant="outline" asChild>
-                        <Link href={rows.next_page_url}>
-                            {t('publish.next')}
-                        </Link>
-                    </Button>
-                )}
-            </div>
+            </Card>
+            <Pager previous={rows.prev_page_url} next={rows.next_page_url} />
 
             {imports.length > 0 && (
-                <Panel className="grid gap-2 text-sm">
-                    <h2 className="font-semibold">
+                <Card className="grid gap-2 text-sm">
+                    <CardTitle icon={Upload}>
                         {t('admin.import_history')}
-                    </h2>
+                    </CardTitle>
                     {imports.map((item) => (
-                        <p key={item.id}>
+                        <p key={item.id} className="text-muted-foreground">
                             <bdi>
                                 {format.date(item.created_at.slice(0, 10))} ·{' '}
                                 {item.source} ({item.licence}) ·{' '}
@@ -317,7 +352,7 @@ export default function Reference({
                             </bdi>
                         </p>
                     ))}
-                </Panel>
+                </Card>
             )}
         </>
     );

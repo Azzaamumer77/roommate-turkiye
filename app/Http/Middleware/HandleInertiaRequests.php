@@ -3,10 +3,14 @@
 namespace App\Http\Middleware;
 
 use App\Domains\Identity\Permission;
+use App\Domains\Listing\ModerationQueue;
 use App\Domains\Property\PublicLocation;
 use App\Support\Locales;
+use Closure;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 use Inertia\Middleware;
+use Symfony\Component\HttpFoundation\Response;
 
 class HandleInertiaRequests extends Middleware
 {
@@ -30,6 +34,24 @@ class HandleInertiaRequests extends Middleware
     }
 
     /**
+     * Signed-in pages are not to be kept by the browser. Photos and other
+     * files keep their own caching rules.
+     */
+    public function handle(Request $request, Closure $next): Response
+    {
+        $response = parent::handle($request, $next);
+
+        $isPage = $response->headers->has('X-Inertia')
+            || str_starts_with((string) $response->headers->get('Content-Type'), 'text/html');
+
+        if ($isPage && $request->user()) {
+            $response->headers->set('Cache-Control', 'no-store, private');
+        }
+
+        return $response;
+    }
+
+    /**
      * Define the props that are shared by default.
      *
      * @see https://inertiajs.com/shared-data
@@ -38,6 +60,9 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        // Pages seen while signed in are encrypted in the browser's history.
+        Inertia::encryptHistory($request->user() !== null);
+
         return [
             ...parent::share($request),
             'name' => config('app.name'),
@@ -50,6 +75,7 @@ class HandleInertiaRequests extends Middleware
                 'canSupport' => (bool) $request->user()?->checkPermissionTo(Permission::SupportInquiries->value),
             ],
             'unread' => fn () => $request->user()?->unreadNotifications()->count() ?? 0,
+            'moderationQueue' => fn () => $this->moderationQueue($request),
             'locale' => fn () => [
                 'current' => app()->getLocale(),
                 'dir' => Locales::direction(app()->getLocale()),
@@ -58,7 +84,9 @@ class HandleInertiaRequests extends Middleware
                     Locales::codes(),
                 ),
             ],
-            'translations' => fn () => trans('ui'),
+            // Sent once, then kept by the browser. The key changes with the
+            // language and when its file changes, which sends them again.
+            'translations' => Inertia::once(fn () => trans('ui'))->as($this->translationsKey()),
             'map' => fn () => [
                 'style' => config('maps.style_url'),
                 'tiles' => config('maps.tile_url'),
@@ -71,5 +99,24 @@ class HandleInertiaRequests extends Middleware
             'site' => fn () => ['email' => config('site.contact_email'), 'social' => (object) config('site.social')],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
+    }
+
+    /** The number on the admin menu. Counted for admin pages only. */
+    private function moderationQueue(Request $request): ?int
+    {
+        if (! $request->is('admin', 'admin/*') || ! $request->user()?->checkPermissionTo(Permission::ManageListings->value)) {
+            return null;
+        }
+
+        // The admin overview has already counted it.
+        return $request->attributes->get('moderation.size') ?? ModerationQueue::size();
+    }
+
+    private function translationsKey(): string
+    {
+        $locale = app()->getLocale();
+        $file = lang_path("$locale/ui.php");
+
+        return "translations.$locale.".(is_file($file) ? filemtime($file) : 0);
     }
 }

@@ -33,6 +33,7 @@ export default function PasskeyVerify({
             },
         }),
         onSuccess: (response) => {
+            router.flushAll();
             router.visit(response.redirect ?? '/dashboard');
         },
     });

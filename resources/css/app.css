@@ -11,12 +11,11 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-    --font-sans:
-        'Inter Variable', 'Noto Sans Arabic Variable', ui-sans-serif, system-ui,
-        sans-serif;
+    --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
     --color-highlight: var(--highlight);
     --color-highlight-foreground: var(--highlight-foreground);
     --color-success: var(--success);
+    --color-warning: var(--warning);
     --color-brand: var(--brand);
 
     --radius-lg: var(--radius);
@@ -104,6 +103,7 @@
     --highlight: #c9430c;
     --highlight-foreground: #ffffff;
     --success: #1f7a4d;
+    --warning: #b45309;
     --brand: #f28c28;
 }
 
@@ -143,6 +143,7 @@
     --highlight: #f59a4a;
     --highlight-foreground: #231204;
     --success: #5cc492;
+    --warning: #f0b35b;
     --brand: #f59a4a;
 }
 
@@ -190,4 +191,539 @@ html[lang] .maplibregl-ctrl-group button {
 .portal > [data-slot='container'] {
     max-width: none;
     padding: 0;
+}
+
+/*
+ * Administration area only. The attribute is set on <html> while the admin
+ * layout is mounted, so dialogs and drawers rendered outside it match too.
+ */
+html[data-area='admin'] {
+    --background: #f1f4fa;
+    --foreground: #17213a;
+    --card: #ffffff;
+    --card-foreground: #17213a;
+    --popover: #ffffff;
+    --popover-foreground: #17213a;
+    --primary: #3156c8;
+    --primary-foreground: #ffffff;
+    --secondary: #e8f0ff;
+    --secondary-foreground: #3156c8;
+    --muted: #f5f7fc;
+    --muted-foreground: #5b6777;
+    --accent: #e8f0ff;
+    --accent-foreground: #3156c8;
+    --destructive: #c0362c;
+    --border: #e2e8f2;
+    --input: #cbd4e4;
+    --ring: #5a7ad8;
+    --radius: 0.625rem;
+    --success: #12805c;
+    --warning: #b45309;
+    --teal: #0f766e;
+    --neutral: #5b6777;
+    --sidebar: #111c3a;
+    --sidebar-foreground: #dbe3f7;
+    --sidebar-primary: #3156c8;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #182b50;
+    --sidebar-accent-foreground: #ffffff;
+    --sidebar-border: #26365f;
+    --sidebar-ring: #93acea;
+    --sidebar-muted: #93a2c9;
+    --card-shadow:
+        0 1px 2px rgb(15 27 61 / 6%), 0 6px 18px -8px rgb(15 27 61 / 14%);
+}
+
+html.dark[data-area='admin'] {
+    --background: #0c1222;
+    --foreground: #eef1f8;
+    --card: #141c31;
+    --card-foreground: #eef1f8;
+    --popover: #141c31;
+    --popover-foreground: #eef1f8;
+    --primary: #9ab0f0;
+    --primary-foreground: #0d1630;
+    --secondary: #202b4a;
+    --secondary-foreground: #dbe3fb;
+    --muted: #19223a;
+    --muted-foreground: #a7b3cc;
+    --accent: #202b4a;
+    --accent-foreground: #dbe3fb;
+    --destructive: #f0857c;
+    --border: #263252;
+    --input: #3a486e;
+    --ring: #9ab0f0;
+    --success: #5cc492;
+    --warning: #f0b35b;
+    --teal: #4fc4b8;
+    --neutral: #a7b3cc;
+    --sidebar: #080e1f;
+    --sidebar-primary: #2b47a8;
+    --sidebar-border: #1c2744;
+    --card-shadow: 0 1px 2px rgb(0 0 0 / 40%);
+}
+
+html[data-area='admin'] :is([data-slot='input'], select, textarea) {
+    background-color: var(--card);
+}
+
+/* Destructive buttons need dark text on the dark theme. */
+html.dark[data-area='admin'] [data-slot='button'].bg-destructive {
+    color: #240605;
+}
+
+.admin-card {
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    background: var(--card);
+    box-shadow: var(--card-shadow);
+}
+
+/* A status or accent colour: set data-tone, then use admin-tone. */
+[data-tone] {
+    --tone: var(--neutral);
+}
+[data-tone='primary'] {
+    --tone: var(--primary);
+}
+[data-tone='success'] {
+    --tone: var(--success);
+}
+[data-tone='teal'] {
+    --tone: var(--teal);
+}
+[data-tone='warning'] {
+    --tone: var(--warning);
+}
+[data-tone='danger'] {
+    --tone: var(--destructive);
+}
+
+.admin-tone {
+    color: var(--tone);
+    background: color-mix(in srgb, var(--tone) 11%, var(--card));
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+}
+.admin-table th {
+    padding: 0.75rem 1rem;
+    text-align: start;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--muted-foreground);
+    background: var(--muted);
+    border-bottom: 1px solid var(--border);
+}
+.admin-table td {
+    padding: 0.75rem 1rem;
+    vertical-align: middle;
+}
+.admin-table tbody tr + tr {
+    border-top: 1px solid var(--border);
+}
+.admin-table tbody tr:hover {
+    background: color-mix(in srgb, var(--primary) 4%, transparent);
+}
+
+/* In a narrow card each row becomes a labelled block. */
+.admin-table-wrap {
+    container-type: inline-size;
+}
+@container (max-width: 879px) {
+    .admin-table,
+    .admin-table :is(tbody, tr, td) {
+        display: block;
+        width: 100%;
+    }
+    .admin-table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+    .admin-table tbody tr {
+        padding-block: 0.5rem;
+    }
+    .admin-table td {
+        padding-block: 0.3rem;
+        overflow-wrap: anywhere;
+    }
+    .admin-table td[data-label]::before {
+        content: attr(data-label);
+        display: block;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--muted-foreground);
+    }
+    .admin-table td:empty {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html[data-area='admin'] *,
+    html[data-area='admin'] *::before,
+    html[data-area='admin'] *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* Truncated Nastaliq lines need room below the baseline. */
+html[lang='ur'][data-area='admin'] .truncate {
+    line-height: 2.4;
+}
+
+/*
+ * Dashboards: admin (data-area) and the signed-in account area (.dash).
+ * The public pages never match these rules.
+ */
+html[data-area='admin'],
+.dash {
+    --series-1: #3156c8;
+    --series-2: #e07b12;
+    --series-3: #0f8a75;
+    --series-4: #8250c4;
+    --series-5: #c2447a;
+    --series-6: #1c8fbf;
+    --series-7: #9a7b00;
+}
+html.dark[data-area='admin'],
+.dark .dash {
+    --series-1: #5b7fe8;
+    --series-2: #d9822b;
+    --series-3: #22a38c;
+    --series-4: #9a6fdb;
+    --series-5: #d45c8e;
+    --series-6: #2f9bc9;
+    --series-7: #a88a14;
+}
+
+.dash {
+    --background: #f1f4fa;
+    --card: #ffffff;
+    --primary: #3156c8;
+    --primary-foreground: #ffffff;
+    --accent: #e8f0ff;
+    --accent-foreground: #3156c8;
+    --border: #dfe5f1;
+    --muted: #edf1f8;
+    --muted-foreground: #566275;
+    background: var(--background);
+    min-height: 70vh;
+}
+.dark .dash {
+    --background: #0c1222;
+    --card: #141c31;
+    --primary: #9ab0f0;
+    --primary-foreground: #0d1630;
+    --accent: #202b4a;
+    --accent-foreground: #dbe3fb;
+    --border: #263252;
+    --muted: #1d2742;
+    --muted-foreground: #a7b3cc;
+}
+
+/* Each hue: a light tint, a solid colour and a deeper shade for gradients.
+   White text on every solid colour is at least 4.5:1. */
+.tone-blue {
+    --tint: #e3edff;
+    --solid: #3156c8;
+    --deep: #1f3a99;
+    --ink: #1f3a99;
+}
+.tone-teal {
+    --tint: #dcf5ee;
+    --solid: #0f766e;
+    --deep: #0a524d;
+    --ink: #0a524d;
+}
+.tone-purple {
+    --tint: #ede6ff;
+    --solid: #6d48c4;
+    --deep: #4a2e96;
+    --ink: #4a2e96;
+}
+.tone-amber {
+    --tint: #ffedcc;
+    --solid: #a65f00;
+    --deep: #7a4300;
+    --ink: #7a4300;
+}
+.tone-coral {
+    --tint: #fde2df;
+    --solid: #b83a30;
+    --deep: #8a2720;
+    --ink: #8a2720;
+}
+.tone-green {
+    --tint: #dcf3e1;
+    --solid: #1f7a3d;
+    --deep: #14572b;
+    --ink: #14572b;
+}
+.tone-grey {
+    --tint: #e6eaf2;
+    --solid: #5b6777;
+    --deep: #3d4757;
+    --ink: #3d4757;
+}
+.dark [class*='tone-'] {
+    --tint: color-mix(in srgb, var(--solid) 34%, #141c31);
+    --ink: #e8eefc;
+}
+
+/* The page behind the dashboards carries a wash of colour, not flat grey. */
+.admin-shell,
+.dash {
+    background:
+        radial-gradient(
+            60rem 22rem at 90% -4rem,
+            rgb(49 86 200 / 16%),
+            transparent 70%
+        ),
+        radial-gradient(
+            44rem 20rem at 0% 6rem,
+            rgb(15 118 110 / 11%),
+            transparent 70%
+        ),
+        var(--background);
+}
+.dark .admin-shell,
+.dark .dash {
+    background: var(--background);
+}
+
+.dash-hero {
+    position: relative;
+    display: grid;
+    gap: 1.25rem;
+    align-items: center;
+    overflow: hidden;
+    padding: 1.25rem;
+    border-radius: 1.125rem;
+    color: #fff;
+    box-shadow: 0 18px 36px -22px rgb(17 28 58 / 70%);
+}
+.dash-hero::before,
+.dash-hero::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    background: rgb(255 255 255 / 7%);
+}
+.dash-hero::before {
+    width: 22rem;
+    height: 22rem;
+    inset-inline-start: -7rem;
+    bottom: -14rem;
+}
+.dash-hero::after {
+    width: 14rem;
+    height: 14rem;
+    inset-inline-end: 8rem;
+    top: -9rem;
+}
+.dash-hero > * {
+    position: relative;
+    z-index: 1;
+}
+@media (min-width: 640px) {
+    .dash-hero {
+        padding: 1.75rem;
+    }
+}
+@media (min-width: 1280px) {
+    .dash-hero {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 27rem);
+    }
+}
+.dash-hero-admin {
+    background:
+        radial-gradient(
+            28rem 16rem at 100% 0%,
+            rgb(242 140 40 / 55%),
+            transparent 70%
+        ),
+        linear-gradient(120deg, #111c3a 0%, #182b50 38%, #3156c8 100%);
+}
+.dash-hero-publisher {
+    background:
+        radial-gradient(
+            28rem 16rem at 100% 0%,
+            rgb(242 140 40 / 55%),
+            transparent 70%
+        ),
+        linear-gradient(120deg, #06403b 0%, #0f766e 50%, #2563a8 100%);
+}
+.dash-hero-seeker {
+    background:
+        radial-gradient(
+            28rem 16rem at 100% 0%,
+            rgb(242 140 40 / 55%),
+            transparent 70%
+        ),
+        linear-gradient(120deg, #2a1c5e 0%, #5b3bb0 50%, #3156c8 100%);
+}
+.dash-glass {
+    display: grid;
+    align-content: start;
+    gap: 0.25rem;
+    height: 100%;
+    padding: 0.8rem;
+    border: 1px solid rgb(255 255 255 / 28%);
+    border-radius: 0.875rem;
+    background: rgb(255 255 255 / 15%);
+    backdrop-filter: blur(2px);
+}
+
+/* Cards are solid colour, not pale tints. */
+.dash-tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    height: 100%;
+    overflow: hidden;
+    padding: 1rem;
+    border-radius: 0.95rem;
+    color: #fff;
+    background: linear-gradient(135deg, var(--solid) 0%, var(--deep) 100%);
+    box-shadow: 0 12px 24px -16px var(--deep);
+}
+.dash-tile::after {
+    content: '';
+    position: absolute;
+    width: 6.5rem;
+    height: 6.5rem;
+    top: -2.25rem;
+    inset-inline-end: -2rem;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 13%);
+    pointer-events: none;
+}
+.dash-tile > * {
+    position: relative;
+    z-index: 1;
+}
+.dash-tile .dash-chip {
+    background: rgb(255 255 255 / 22%);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 28%);
+}
+.dash-tile-note {
+    font-size: 0.75rem;
+    color: rgb(255 255 255 / 90%);
+}
+.dash-tile-link {
+    transition:
+        transform 0.15s,
+        box-shadow 0.15s;
+}
+.dash-tile-link:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 16px 28px -14px var(--deep);
+}
+.dash-tile-link:focus-visible {
+    outline: 3px solid var(--solid);
+    outline-offset: 2px;
+}
+
+.dash-chip {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 0.75rem;
+    background: var(--solid);
+    color: #fff;
+}
+.dash-chip-sm {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 0.6rem;
+}
+
+/* A panel has a coloured title band. */
+.dash-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid color-mix(in srgb, var(--solid) 22%, var(--border));
+    border-radius: 0.95rem;
+    background: var(--card);
+    box-shadow: 0 10px 24px -16px rgb(17 28 58 / 35%);
+}
+.dash-panel > header {
+    padding: 0.8rem 1.125rem;
+    background: var(--tint);
+    border-bottom: 1px solid color-mix(in srgb, var(--solid) 22%, transparent);
+    color: var(--ink);
+}
+.dash-panel > :not(header) {
+    margin: 1rem 1.125rem 0;
+}
+.dash-panel > :last-child:not(header) {
+    margin-bottom: 1.125rem;
+}
+.dash-panel-tinted {
+    background: var(--tint);
+}
+.dash-panel-strong > header {
+    background: linear-gradient(100deg, var(--solid), var(--deep));
+    color: #fff;
+    border-bottom: 0;
+}
+.dash-panel-strong > header .dash-chip {
+    background: rgb(255 255 255 / 22%);
+}
+.dash-link {
+    color: var(--solid);
+}
+.dash-panel-strong .dash-link {
+    color: #fff;
+}
+.dark .dash-link {
+    color: #b8c8ff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dash-tile-link {
+        transition: none;
+    }
+    .dash-tile-link:hover {
+        transform: none;
+    }
+}
+
+html[lang='ur']
+    :is(.dash, main)
+    :is(.dash-tile, .dash-glass, .dash-panel, .dash-hero) {
+    line-height: 2;
+}
+
+/* Status colours used by badges in the account area, as in admin. */
+.dash {
+    --success: #12805c;
+    --warning: #b45309;
+    --teal: #0f766e;
+    --neutral: #5b6777;
+}
+.dark .dash {
+    --success: #5cc492;
+    --warning: #f0b35b;
+    --teal: #4fc4b8;
+    --neutral: #a7b3cc;
+}
+/* The account background runs down to the footer. */
+body:has(.dash) footer {
+    margin-top: 0;
 }

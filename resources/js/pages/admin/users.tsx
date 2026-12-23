@@ -1,7 +1,18 @@
 import { Head, Link, router, useForm } from '@inertiajs/react';
-import { Chip, Field, Panel, Select } from '@/components/rm/ui';
-import { Input } from '@/components/ui/input';
+import { Search, SearchX, UserCog, UserPlus } from 'lucide-react';
+import { useState } from 'react';
+import { ConfirmDialog, type Pending } from '@/components/admin/confirm-dialog';
+import {
+    Card,
+    CardTitle,
+    NoData,
+    PageHeader,
+    Pager,
+    StatusBadge,
+} from '@/components/admin/ui';
+import { Chip, Field, Select } from '@/components/rm/ui';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { useFormat } from '@/lib/format';
 import { useT } from '@/lib/i18n';
 
@@ -33,6 +44,7 @@ export default function Users({ users, q, assignable, self }: Props) {
     const t = useT();
     const format = useFormat();
     const invite = useForm({ name: '', email: '', role: '' });
+    const [pending, setPending] = useState<Pending | null>(null);
 
     const search = (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -45,16 +57,37 @@ export default function Users({ users, q, assignable, self }: Props) {
         );
     };
 
+    const changeRole = (user: Row, role: string) =>
+        setPending({
+            title: t('admin.role_confirm'),
+            subject: `${user.name} → ${role ? t(`role.${role}`) : '—'}`,
+            run: () =>
+                router.post(
+                    `/admin/users/${user.id}/role`,
+                    { role },
+                    { preserveScroll: true },
+                ),
+        });
+
     return (
         <>
             <Head title={t('admin.users')} />
-            <h1 className="text-2xl font-bold">{t('admin.users')}</h1>
-            <p className="text-sm text-muted-foreground">
-                {t('admin.live_data')} · {format.number(users.total)}
-            </p>
+            <PageHeader
+                icon={UserCog}
+                title={t('admin.users')}
+                description={t('admin.users_intro')}
+            >
+                <p className="text-sm font-semibold text-muted-foreground">
+                    {t('search.results', {
+                        count: format.number(users.total),
+                    })}
+                </p>
+            </PageHeader>
             {assignable.length > 0 && (
-                <Panel className="grid gap-3">
-                    <h2 className="font-semibold">{t('admin.invite_title')}</h2>
+                <Card className="grid gap-3">
+                    <CardTitle icon={UserPlus}>
+                        {t('admin.invite_title')}
+                    </CardTitle>
                     <form
                         onSubmit={(e) => {
                             e.preventDefault();
@@ -103,7 +136,11 @@ export default function Users({ users, q, assignable, self }: Props) {
                                 ))}
                             </Select>
                         </Field>
-                        <Button type="submit" disabled={invite.processing}>
+                        <Button
+                            type="submit"
+                            className="h-10"
+                            disabled={invite.processing}
+                        >
                             {t('admin.invite')}
                         </Button>
                     </form>
@@ -115,123 +152,132 @@ export default function Users({ users, q, assignable, self }: Props) {
                     <p className="text-xs text-muted-foreground">
                         {t('admin.invite_note')}
                     </p>
-                </Panel>
+                </Card>
             )}
-            <form onSubmit={search} className="flex max-w-md gap-2">
-                <Input
-                    name="q"
-                    defaultValue={q}
-                    aria-label={t('nav.search')}
-                    placeholder={t('nav.search')}
-                />
-                <Button type="submit" variant="outline">
-                    {t('nav.search')}
-                </Button>
-            </form>
-            <Panel className="overflow-x-auto p-0 sm:p-0">
-                <table className="w-full min-w-160 text-sm">
-                    <thead className="border-b text-muted-foreground">
-                        <tr>
-                            {columns.map((key) => (
-                                <th
-                                    key={key}
-                                    className="p-3 text-start font-medium"
-                                >
-                                    {t(`admin.col_${key}`)}
-                                </th>
-                            ))}
-                        </tr>
-                    </thead>
-                    <tbody className="divide-y">
-                        {users.data.map((user) => (
-                            <tr key={user.id}>
-                                <td className="p-3 font-medium">
-                                    <bdi>{user.name}</bdi>
-                                </td>
-                                <td className="p-3">
-                                    <bdi>{user.email}</bdi>
-                                </td>
-                                <td className="p-3">
-                                    {t(
-                                        user.verified
-                                            ? 'common.yes'
-                                            : 'common.no',
-                                    )}
-                                </td>
-                                <td className="p-3">
-                                    {user.publisher_type
-                                        ? t(`publisher.${user.publisher_type}`)
-                                        : '—'}
-                                </td>
-                                <td className="p-3">
-                                    {user.id !== self &&
-                                    assignable.length > 0 &&
-                                    user.roles.every((r) =>
-                                        assignable.includes(r),
-                                    ) ? (
-                                        <Select
-                                            aria-label={`${t('admin.col_roles')}: ${user.name}`}
-                                            className="w-44"
-                                            value={user.roles[0] ?? ''}
-                                            onChange={(e) => {
-                                                if (
-                                                    window.confirm(
-                                                        t('admin.role_confirm'),
-                                                    )
-                                                ) {
-                                                    router.post(
-                                                        `/admin/users/${user.id}/role`,
-                                                        {
-                                                            role: e.target
-                                                                .value,
-                                                        },
-                                                        {
-                                                            preserveScroll: true,
-                                                        },
-                                                    );
-                                                }
-                                            }}
-                                        >
-                                            <option value="">—</option>
-                                            {assignable.map((role) => (
-                                                <option key={role} value={role}>
-                                                    {t(`role.${role}`)}
-                                                </option>
-                                            ))}
-                                        </Select>
-                                    ) : (
-                                        user.roles.map((role) => (
-                                            <Chip key={role}>
-                                                {t(`role.${role}`)}
-                                            </Chip>
-                                        ))
-                                    )}
-                                </td>
-                                <td className="p-3 whitespace-nowrap">
-                                    {user.created_at &&
-                                        format.date(user.created_at)}
-                                </td>
+            <Card className="admin-table-wrap overflow-hidden p-0 sm:p-0">
+                <form onSubmit={search} className="flex gap-2 border-b p-3">
+                    <Input
+                        name="q"
+                        type="search"
+                        defaultValue={q}
+                        key={q}
+                        className="max-w-sm"
+                        aria-label={t('nav.search')}
+                        placeholder={t('nav.search')}
+                    />
+                    <Button type="submit" variant="outline">
+                        <Search aria-hidden />
+                        {t('nav.search')}
+                    </Button>
+                </form>
+                {users.data.length ? (
+                    <table className="admin-table">
+                        <thead>
+                            <tr>
+                                {columns.map((key) => (
+                                    <th key={key}>{t(`admin.col_${key}`)}</th>
+                                ))}
                             </tr>
-                        ))}
-                    </tbody>
-                </table>
-            </Panel>
-            <div className="flex gap-2">
-                {users.prev_page_url && (
-                    <Button variant="outline" asChild>
-                        <Link href={users.prev_page_url}>
-                            {t('publish.back')}
-                        </Link>
-                    </Button>
+                        </thead>
+                        <tbody>
+                            {users.data.map((user) => (
+                                <tr key={user.id}>
+                                    <td>
+                                        <span className="flex items-center gap-3 font-semibold">
+                                            <span
+                                                data-tone="primary"
+                                                className="admin-tone grid size-8 shrink-0 place-items-center rounded-full text-xs font-bold uppercase"
+                                                aria-hidden
+                                            >
+                                                {user.name.trim().charAt(0)}
+                                            </span>
+                                            <bdi>{user.name}</bdi>
+                                        </span>
+                                    </td>
+                                    <td data-label={t('admin.col_email')}>
+                                        <bdi>{user.email}</bdi>
+                                    </td>
+                                    <td data-label={t('admin.col_verified')}>
+                                        <StatusBadge
+                                            status={
+                                                user.verified
+                                                    ? 'admin.active'
+                                                    : 'common.no'
+                                            }
+                                            label={t(
+                                                user.verified
+                                                    ? 'common.yes'
+                                                    : 'common.no',
+                                            )}
+                                        />
+                                    </td>
+                                    <td data-label={t('admin.col_publisher')}>
+                                        {user.publisher_type
+                                            ? t(
+                                                  `publisher.${user.publisher_type}`,
+                                              )
+                                            : '—'}
+                                    </td>
+                                    <td data-label={t('admin.col_roles')}>
+                                        {user.id !== self &&
+                                        assignable.length > 0 &&
+                                        user.roles.every((r) =>
+                                            assignable.includes(r),
+                                        ) ? (
+                                            <Select
+                                                aria-label={`${t('admin.col_roles')}: ${user.name}`}
+                                                className="w-44"
+                                                value={user.roles[0] ?? ''}
+                                                onChange={(e) =>
+                                                    changeRole(
+                                                        user,
+                                                        e.target.value,
+                                                    )
+                                                }
+                                            >
+                                                <option value="">—</option>
+                                                {assignable.map((role) => (
+                                                    <option
+                                                        key={role}
+                                                        value={role}
+                                                    >
+                                                        {t(`role.${role}`)}
+                                                    </option>
+                                                ))}
+                                            </Select>
+                                        ) : (
+                                            user.roles.map((role) => (
+                                                <Chip key={role}>
+                                                    {t(`role.${role}`)}
+                                                </Chip>
+                                            ))
+                                        )}
+                                    </td>
+                                    <td
+                                        data-label={t('admin.col_joined')}
+                                        className="md:whitespace-nowrap"
+                                    >
+                                        {user.created_at &&
+                                            format.date(user.created_at)}
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                ) : (
+                    <NoData icon={SearchX} title={t('search.empty')}>
+                        {q !== '' && (
+                            <Button variant="outline" size="sm" asChild>
+                                <Link href="/admin/users">
+                                    {t('admin.clear_filters')}
+                                </Link>
+                            </Button>
+                        )}
+                    </NoData>
                 )}
-                {users.next_page_url && (
-                    <Button variant="outline" asChild>
-                        <Link href={users.next_page_url}>
-                            {t('publish.next')}
-                        </Link>
-                    </Button>
-                )}
-            </div>
+            </Card>
+            <Pager previous={users.prev_page_url} next={users.next_page_url} />
+            <ConfirmDialog pending={pending} onClose={() => setPending(null)} />
         </>
     );
 }

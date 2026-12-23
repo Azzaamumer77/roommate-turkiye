@@ -1,4 +1,4 @@
-import { createInertiaApp } from '@inertiajs/react';
+import { createInertiaApp, router } from '@inertiajs/react';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { initializeTheme } from '@/hooks/use-appearance';
@@ -36,9 +36,21 @@ void createInertiaApp({
         );
     },
     progress: {
+        // Only shown when a page takes noticeably long.
+        delay: 500,
         color: '#233e88',
     },
 });
+
+// Anything that changes data (including login and logout) drops prefetched
+// pages, so an older copy, or another person's, is never shown.
+for (const event of ['start', 'finish'] as const) {
+    router.on(event, ({ detail }) => {
+        if (detail.visit.method !== 'get') {
+            router.flushAll();
+        }
+    });
+}
 
 // This will set light / dark mode on load...
 initializeTheme();

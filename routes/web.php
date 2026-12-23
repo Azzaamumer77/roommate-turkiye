@@ -16,6 +16,7 @@ use App\Http\Controllers\Public\ListingController;
 use App\Http\Controllers\Public\LocaleController;
 use App\Http\Controllers\Public\LocationController;
 use App\Http\Controllers\Public\MediaController;
+use App\Http\Controllers\Public\NearbyPlacesController;
 use App\Http\Controllers\Public\SavedController;
 use App\Http\Controllers\Public\SearchController;
 use App\Http\Middleware\EnsurePublisherType;
@@ -95,6 +96,7 @@ Route::middleware('throttle:120,1,locations')->controller(LocationController::cl
     Route::get('center', 'center')->name('center');
 });
 
+Route::get('listings/{listing}/nearby', NearbyPlacesController::class)->middleware('throttle:60,1,nearby')->name('listings.nearby');
 Route::get('listing-cards', ListingCardController::class)->middleware('throttle:60,1,cards')->name('listings.cards');
 Route::get('media/{photo}/{variant}.webp', MediaController::class)->whereIn('variant', ['large', 'card', 'thumb'])->name('media');
 Route::post('events', EventController::class)->middleware('throttle:60,1,events')->name('events');

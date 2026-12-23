@@ -1,5 +1,6 @@
 import { Head } from '@inertiajs/react';
-import { EmptyState } from '@/components/rm/ui';
+import { Construction } from 'lucide-react';
+import { Card, NoData, PageHeader } from '@/components/admin/ui';
 import { useT } from '@/lib/i18n';
 
 export default function Planned({ section }: { section: string }) {
@@ -8,8 +9,10 @@ export default function Planned({ section }: { section: string }) {
     return (
         <>
             <Head title={t(`admin.${section}`)} />
-            <h1 className="text-2xl font-bold">{t(`admin.${section}`)}</h1>
-            <EmptyState title={t('admin.planned')} />
+            <PageHeader icon={Construction} title={t(`admin.${section}`)} />
+            <Card>
+                <NoData icon={Construction} title={t('admin.planned')} />
+            </Card>
         </>
     );
 }

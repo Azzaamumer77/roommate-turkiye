@@ -4,6 +4,7 @@ import { Bell, Heart, Menu } from 'lucide-react';
 import type { PropsWithChildren } from 'react';
 import { useState } from 'react';
 import { LanguageSwitcher, Logo } from '@/components/rm/brand';
+import { LogoutButton } from '@/components/rm/logout-button';
 import { SiteFooter } from '@/components/rm/site-footer';
 import { Container } from '@/components/rm/ui';
 import { Button } from '@/components/ui/button';
@@ -34,16 +35,27 @@ export default function PublicLayout({ children }: PropsWithChildren) {
         { href: path('/iletisim'), label: t('nav.contact') },
     ];
     const account = auth.user ? (
-        <Button asChild onClick={() => setOpen(false)}>
-            <Link href="/dashboard">{t('nav.account')}</Link>
-        </Button>
+        <>
+            <Button asChild onClick={() => setOpen(false)}>
+                <Link href="/dashboard" prefetch>
+                    {t('nav.account')}
+                </Link>
+            </Button>
+            <Button variant="ghost" asChild>
+                <LogoutButton onClick={() => setOpen(false)} />
+            </Button>
+        </>
     ) : (
         <>
             <Button variant="ghost" asChild onClick={() => setOpen(false)}>
-                <Link href="/login">{t('nav.login')}</Link>
+                <Link href="/login" prefetch="click">
+                    {t('nav.login')}
+                </Link>
             </Button>
             <Button asChild onClick={() => setOpen(false)}>
-                <Link href="/register">{t('nav.register')}</Link>
+                <Link href="/register" prefetch="click">
+                    {t('nav.register')}
+                </Link>
             </Button>
         </>
     );
@@ -51,6 +63,7 @@ export default function PublicLayout({ children }: PropsWithChildren) {
         <Link
             key={link.href}
             href={link.href}
+            prefetch="click"
             onClick={() => setOpen(false)}
             aria-current={current === link.href ? 'page' : undefined}
             className={cn(
@@ -95,6 +108,7 @@ export default function PublicLayout({ children }: PropsWithChildren) {
                             <Button variant="ghost" size="icon" asChild>
                                 <Link
                                     href={path('/kaydedilenler')}
+                                    prefetch="click"
                                     aria-label={t('nav.saved')}
                                 >
                                     <Heart aria-hidden />
@@ -109,6 +123,7 @@ export default function PublicLayout({ children }: PropsWithChildren) {
                                 >
                                     <Link
                                         href="/notifications"
+                                        prefetch
                                         aria-label={
                                             unread
                                                 ? `${t('notify.title')} (${unread})`

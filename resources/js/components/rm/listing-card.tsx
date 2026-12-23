@@ -102,7 +102,11 @@ export function ListingCard({ listing }: { listing: Listing }) {
                     {t(`category.${listing.category}`)}
                 </p>
                 <h3 className="line-clamp-2 font-semibold">
-                    <Link href={href} className="after:absolute after:inset-0">
+                    <Link
+                        href={href}
+                        prefetch="click"
+                        className="after:absolute after:inset-0"
+                    >
                         <bdi>{listing.title}</bdi>
                     </Link>
                 </h3>

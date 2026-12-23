@@ -22,6 +22,7 @@ declare module '@inertiajs/core' {
             };
             auth: Auth;
             sidebarOpen: boolean;
+            moderationQueue?: number | null;
             [key: string]: unknown;
         };
     }
