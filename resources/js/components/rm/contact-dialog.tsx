@@ -1,7 +1,8 @@
 import { Link, useForm, usePage } from '@inertiajs/react';
-import { MessageCircle } from 'lucide-react';
+import { MessageCircle, Phone } from 'lucide-react';
 import { useState } from 'react';
 import InputError from '@/components/input-error';
+import { WhatsAppIcon } from '@/components/rm/social-icons';
 import { Field, Select, Textarea } from '@/components/rm/ui';
 import { Button } from '@/components/ui/button';
 import {
@@ -23,11 +24,16 @@ export function ContactDialog({
     listingId,
     ownListing,
     isPublic,
+    number,
+    title,
 }: {
     className?: string;
     listingId: number;
     ownListing: boolean;
     isPublic: boolean;
+    /** Digits of the number the publisher chose to show, if any. */
+    number: string | null;
+    title: string;
 }) {
     const t = useT();
     const { auth } = usePage().props;
@@ -178,6 +184,35 @@ export function ContactDialog({
                         {t('contact.description')}
                     </DialogDescription>
                 </DialogHeader>
+                {number && !ownListing && (
+                    <div className="grid grid-cols-2 gap-2 border-b pb-4">
+                        <Button variant="outline" asChild>
+                            <a href={`tel:+${number}`}>
+                                <Phone aria-hidden />
+                                {t('contact.call')}
+                            </a>
+                        </Button>
+                        <Button
+                            className="bg-[#128C4A] text-white hover:bg-[#0f7a40]"
+                            asChild
+                        >
+                            <a
+                                href={`https://wa.me/${number}?text=${encodeURIComponent(t('whatsapp.message', { title }))}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                <WhatsAppIcon />
+                                WhatsApp
+                            </a>
+                        </Button>
+                        <p
+                            className="col-span-2 text-center text-sm font-medium"
+                            dir="ltr"
+                        >
+                            +{number}
+                        </p>
+                    </div>
+                )}
                 {body()}
             </DialogContent>
         </Dialog>

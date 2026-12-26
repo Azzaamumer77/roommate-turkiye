@@ -54,7 +54,7 @@ class ListingController extends Controller
                 ->map(fn (Listing $l) => $presenter->card($l))->values(),
             'ownListing' => $request->user()?->id === $listing->publisher_id,
         ])
-            ->withViewData('seo', Seo::page($path, $title.' · '.$price, $data['description'], $data['images'][0]['large'] ?? null));
+            ->withViewData('seo', Seo::page($path, $title.' · '.$price, $data['description'], $listing->property->photos->first()?->urls()['large'] ?? null));
     }
 
     public function report(Request $request, Listing $listing): RedirectResponse

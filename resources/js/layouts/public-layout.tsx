@@ -3,6 +3,7 @@ import { DirectionProvider } from '@radix-ui/react-direction';
 import { Bell, Heart, Menu } from 'lucide-react';
 import type { PropsWithChildren } from 'react';
 import { useState } from 'react';
+import { AccountMenu } from '@/components/rm/account-menu';
 import { LanguageSwitcher, Logo } from '@/components/rm/brand';
 import { LogoutButton } from '@/components/rm/logout-button';
 import { SiteFooter } from '@/components/rm/site-footer';
@@ -23,7 +24,7 @@ export default function PublicLayout({ children }: PropsWithChildren) {
     const path = usePublicPath();
     const { dir } = useLocale();
     const { url, props } = usePage();
-    const { auth, preview, unread } = props;
+    const { auth, unread } = props;
     const [open, setOpen] = useState(false);
     const current = url.split('?')[0].replace(/\/$/, '') || '/';
 
@@ -85,11 +86,6 @@ export default function PublicLayout({ children }: PropsWithChildren) {
                 >
                     {t('nav.skip')}
                 </a>
-                {preview && (
-                    <p className="border-b bg-muted px-4 py-1 text-center text-xs text-muted-foreground">
-                        {t('preview.banner')}
-                    </p>
-                )}
                 <header className="sticky top-0 z-30 border-b bg-background">
                     <Container className="flex min-h-16 items-center justify-between gap-3 py-2">
                         <div className="flex min-w-0 items-center gap-6">
@@ -105,7 +101,15 @@ export default function PublicLayout({ children }: PropsWithChildren) {
                             <div className="hidden sm:block">
                                 <LanguageSwitcher />
                             </div>
-                            <Button variant="ghost" size="icon" asChild>
+                            <div className="sm:hidden">
+                                <LanguageSwitcher compact />
+                            </div>
+                            <Button
+                                variant="ghost"
+                                size="icon"
+                                className="hidden sm:inline-flex"
+                                asChild
+                            >
                                 <Link
                                     href={path('/kaydedilenler')}
                                     prefetch="click"
@@ -142,9 +146,13 @@ export default function PublicLayout({ children }: PropsWithChildren) {
                                     </Link>
                                 </Button>
                             )}
-                            <div className="hidden items-center gap-1.5 md:flex">
-                                {account}
-                            </div>
+                            {auth.user ? (
+                                <AccountMenu />
+                            ) : (
+                                <div className="hidden items-center gap-1.5 md:flex">
+                                    {account}
+                                </div>
+                            )}
                             <Sheet open={open} onOpenChange={setOpen}>
                                 <SheetTrigger asChild>
                                     <Button
@@ -168,6 +176,13 @@ export default function PublicLayout({ children }: PropsWithChildren) {
                                     </SheetDescription>
                                     {links.map((link) =>
                                         item(link, 'whitespace-normal'),
+                                    )}
+                                    {item(
+                                        {
+                                            href: path('/kaydedilenler'),
+                                            label: t('nav.saved'),
+                                        },
+                                        'sm:hidden',
                                     )}
                                     <div className="mt-3 grid gap-2 border-t pt-3">
                                         {account}

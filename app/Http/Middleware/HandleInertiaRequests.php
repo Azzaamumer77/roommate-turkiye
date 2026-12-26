@@ -6,6 +6,7 @@ use App\Domains\Identity\Permission;
 use App\Domains\Listing\ModerationQueue;
 use App\Domains\Property\PublicLocation;
 use App\Support\Locales;
+use App\Support\WhatsApp;
 use Closure;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -96,7 +97,12 @@ class HandleInertiaRequests extends Middleware
                 'radius' => PublicLocation::RADIUS_METRES,
             ],
             'preview' => (bool) config('app.preview'),
-            'site' => fn () => ['email' => config('site.contact_email'), 'social' => (object) config('site.social')],
+            'site' => fn () => [
+                'email' => config('site.contact_email'),
+                'phone' => config('site.contact_phone'),
+                'whatsapp' => WhatsApp::digits(config('site.contact_phone')),
+                'social' => (object) config('site.social'),
+            ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }

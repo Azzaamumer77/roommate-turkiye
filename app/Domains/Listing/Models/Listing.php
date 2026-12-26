@@ -25,6 +25,7 @@ use Illuminate\Support\Facades\DB;
  * @property int $property_id
  * @property ListingStatus $status
  * @property string $title
+ * @property string|null $whatsapp
  * @property string $rent
  * @property string $deposit
  * @property string $commission

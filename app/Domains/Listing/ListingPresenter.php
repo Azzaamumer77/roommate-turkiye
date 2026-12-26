@@ -13,6 +13,7 @@ use App\Domains\Reference\Models\Language;
 use App\Domains\Reference\Models\Nationality;
 use App\Domains\Reference\Models\ReferenceModel;
 use App\Domains\Reference\Models\University;
+use App\Support\WhatsApp;
 use Illuminate\Support\Collection;
 
 /** The public view of a listing. Only what a visitor may see goes in here. */
@@ -79,6 +80,7 @@ final class ListingPresenter
             'universities' => $this->nearby->of($property),
             'description' => $listing->description,
             'description_lang' => $listing->text_locale,
+            'whatsapp' => WhatsApp::digits($listing->whatsapp),
             'amenities' => $property->amenities->map(fn (ReferenceModel $a) => $a->label())->values(),
             'rules' => $property->houseRules->map(fn (ReferenceModel $r) => $r->label())->values(),
             'household' => [
@@ -137,7 +139,26 @@ final class ListingPresenter
      */
     private function images(Listing $listing): array
     {
-        return array_values($listing->property->photos->map(fn (PropertyPhoto $p) => $p->urls())->all());
+        $photos = array_values($listing->property->photos->map(fn (PropertyPhoto $p) => $p->urls())->all());
+
+        return $photos === [] && $listing->is_sample ? $this->illustrations($listing) : $photos;
+    }
+
+    /**
+     * Stock pictures (public/images/site/CREDITS.md) for made-up homes only: a
+     * real listing never shows a photo of somewhere else.
+     *
+     * @return list<array{large: string, card: string, thumb: string}>
+     */
+    private function illustrations(Listing $listing): array
+    {
+        $names = array_unique([$listing->type->code, ['apartment', 'studio', 'private_room'][$listing->id % 3], 'hero']);
+
+        return array_values(array_map(function (string $name) {
+            $url = asset("images/site/$name.webp");
+
+            return ['large' => $url, 'card' => $url, 'thumb' => $url];
+        }, array_filter($names, fn (string $name) => is_file(public_path("images/site/$name.webp")))));
     }
 
     public function slug(Listing $listing): string

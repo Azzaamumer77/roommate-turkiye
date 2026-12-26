@@ -3,6 +3,7 @@
 // Shown on the contact page and footer only when filled in. Nothing is invented.
 return [
     'contact_email' => env('SITE_CONTACT_EMAIL'),
+    'contact_phone' => env('SITE_CONTACT_PHONE'),
     'social' => array_filter([
         'Instagram' => env('SITE_INSTAGRAM_URL'),
         'Facebook' => env('SITE_FACEBOOK_URL'),

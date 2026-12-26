@@ -142,7 +142,7 @@ class ListingController extends Controller
         return Inertia::render('account/listing-form', [
             'property' => ['id' => $property->id, 'title' => $property->title],
             'listing' => $listing === null ? null : [
-                ...$listing->only(['id', 'listing_type_id', 'room_id', 'bed_id', 'title', 'description', 'text_locale', 'rent', 'deposit', 'commission', 'bills_included', 'min_stay_months', 'gender_preference']),
+                ...$listing->only(['id', 'listing_type_id', 'room_id', 'bed_id', 'title', 'description', 'text_locale', 'rent', 'deposit', 'commission', 'bills_included', 'min_stay_months', 'gender_preference', 'whatsapp']),
                 'available_from' => $listing->available_from->toDateString(),
             ],
             'types' => ListingType::query()->active()->orderBy('position')->get()

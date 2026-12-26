@@ -38,6 +38,7 @@ class ListingRequest extends FormRequest
             'available_from' => ['required', 'date_format:Y-m-d', ...($editing ? [] : ['after_or_equal:today'])],
             'min_stay_months' => ['required', 'integer', 'between:1,60'],
             'gender_preference' => ['required', Rule::in(['any', 'female', 'male'])],
+            'whatsapp' => ['nullable', 'string', 'max:20', 'regex:/^\+?[0-9 ]{10,19}$/'],
         ];
     }
 

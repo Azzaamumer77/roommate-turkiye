@@ -21,6 +21,7 @@ type Props = {
         bills_included: boolean;
         min_stay_months: number;
         gender_preference: string;
+        whatsapp: string | null;
         available_from: string;
     } | null;
     types: { id: number; code: string; name: string }[];
@@ -54,6 +55,7 @@ export default function ListingForm({
         available_from: listing?.available_from ?? '',
         min_stay_months: String(listing?.min_stay_months ?? 6),
         gender_preference: listing?.gender_preference ?? 'any',
+        whatsapp: listing?.whatsapp ?? '',
     });
     const { data, setData, errors } = form;
     const type = types.find((x) => String(x.id) === data.listing_type_id)?.code;
@@ -227,6 +229,21 @@ export default function ListingForm({
                                 { value: 'male', label: t('gender.male') },
                             ]}
                         />
+                        <div className="grid gap-1">
+                            <TextField
+                                label={t('manage.whatsapp')}
+                                type="tel"
+                                dir="ltr"
+                                maxLength={20}
+                                placeholder="+90 5xx xxx xx xx"
+                                value={data.whatsapp}
+                                onChange={(v) => setData('whatsapp', v)}
+                                error={errors.whatsapp}
+                            />
+                            <p className="text-xs text-muted-foreground">
+                                {t('manage.whatsapp_help')}
+                            </p>
+                        </div>
                         <Button
                             className="sm:col-span-2"
                             disabled={form.processing}

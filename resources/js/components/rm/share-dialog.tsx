@@ -11,6 +11,13 @@ import {
     DialogTitle,
     DialogTrigger,
 } from '@/components/ui/dialog';
+import {
+    FacebookIcon,
+    InstagramIcon,
+    TelegramIcon,
+    WhatsAppIcon,
+    XIcon,
+} from '@/components/rm/social-icons';
 import { useT } from '@/lib/i18n';
 import { track } from '@/lib/track';
 
@@ -29,11 +36,23 @@ export function ShareDialog({
     const link = encodeURIComponent(url);
     const text = encodeURIComponent(title);
     const targets = [
-        ['WhatsApp', `https://wa.me/?text=${text}%20${link}`],
-        ['Telegram', `https://t.me/share/url?url=${link}&text=${text}`],
-        ['Facebook', `https://www.facebook.com/sharer/sharer.php?u=${link}`],
-        ['X', `https://twitter.com/intent/tweet?url=${link}&text=${text}`],
-    ];
+        ['WhatsApp', `https://wa.me/?text=${text}%20${link}`, WhatsAppIcon],
+        [
+            'Telegram',
+            `https://t.me/share/url?url=${link}&text=${text}`,
+            TelegramIcon,
+        ],
+        [
+            'Facebook',
+            `https://www.facebook.com/sharer/sharer.php?u=${link}`,
+            FacebookIcon,
+        ],
+        [
+            'X',
+            `https://twitter.com/intent/tweet?url=${link}&text=${text}`,
+            XIcon,
+        ],
+    ] as const;
 
     const clicked = (channel: string) =>
         track('share_clicked', listingId, channel);
@@ -69,7 +88,7 @@ export function ShareDialog({
                     <DialogDescription>{title}</DialogDescription>
                 </DialogHeader>
                 <div className="grid grid-cols-2 gap-2">
-                    {targets.map(([name, href]) => (
+                    {targets.map(([name, href, Icon]) => (
                         <Button key={name} variant="outline" asChild>
                             <a
                                 href={href}
@@ -77,6 +96,7 @@ export function ShareDialog({
                                 rel="noopener noreferrer"
                                 onClick={() => clicked(name.toLowerCase())}
                             >
+                                <Icon />
                                 {name}
                             </a>
                         </Button>
@@ -89,6 +109,7 @@ export function ShareDialog({
                             void copy(t('share.instagram_copied'));
                         }}
                     >
+                        <InstagramIcon />
                         Instagram
                     </Button>
                     <Button variant="outline" asChild>

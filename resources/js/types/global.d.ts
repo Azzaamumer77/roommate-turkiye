@@ -11,7 +11,12 @@ declare module '@inertiajs/core' {
         sharedPageProps: {
             name: string;
             preview: boolean;
-            site: { email: string | null; social: Record<string, string> };
+            site: {
+                email: string | null;
+                phone: string | null;
+                whatsapp: string | null;
+                social: Record<string, string>;
+            };
             unread: number;
             map: import('@/lib/map').MapSettings;
             translations: Record<string, string>;

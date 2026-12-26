@@ -25,7 +25,8 @@ export function Logo() {
     );
 }
 
-export function LanguageSwitcher() {
+/** `compact` shows only the globe, for the narrow phone header. */
+export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
     const { current, available } = useLocale();
     const t = useT();
 
@@ -58,14 +59,14 @@ export function LanguageSwitcher() {
     return (
         <label className="relative flex items-center">
             <Globe
-                className="pointer-events-none absolute start-2 size-4 text-muted-foreground"
+                className={`pointer-events-none absolute start-2.5 size-4 ${compact ? 'text-foreground' : 'text-muted-foreground'}`}
                 aria-hidden
             />
             <span className="sr-only">{t('nav.language')}</span>
             <select
                 value={current}
                 onChange={(event) => change(event.target.value)}
-                className="h-9 appearance-none rounded-md border border-input bg-card ps-8 pe-3 text-sm"
+                className={`h-9 appearance-none rounded-md border border-input bg-card text-sm ${compact ? 'w-9 text-transparent [&>option]:text-foreground' : 'ps-8 pe-3'}`}
                 data-test="language-switcher"
             >
                 {available.map((locale) => (

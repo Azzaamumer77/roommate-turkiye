@@ -51,6 +51,8 @@ export type ListingDetail = Listing & {
     universities: { name: string; km: number | null }[];
     description: string;
     description_lang: string;
+    /** Digits only, when the publisher chose to show a number. */
+    whatsapp: string | null;
     amenities: string[];
     rules: string[];
     household: {

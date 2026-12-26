@@ -1,5 +1,12 @@
-import { Head, Link } from '@inertiajs/react';
-import { Check, ExternalLink, MapPin, ShieldAlert } from 'lucide-react';
+import { Head, Link, usePage } from '@inertiajs/react';
+import {
+    Check,
+    ExternalLink,
+    GraduationCap,
+    MapPin,
+    Pencil,
+    ShieldAlert,
+} from 'lucide-react';
 import { useEffect } from 'react';
 import { AreaMap } from '@/components/rm/area-map';
 import { ContactDialog } from '@/components/rm/contact-dialog';
@@ -29,13 +36,6 @@ type Props = {
     similar: Listing[];
 };
 
-const nearby = [
-    ['universities', 'üniversite'],
-    ['transit', 'metro otobüs durağı'],
-    ['supermarkets', 'market'],
-    ['hospitals', 'hastane'],
-];
-
 export default function ListingPage({
     listing,
     isPublic,
@@ -43,10 +43,15 @@ export default function ListingPage({
     similar,
 }: Props) {
     const t = useT();
+    const { site } = usePage().props;
     const format = useFormat();
     const path = usePublicPath();
     const title = `${t(`category.${listing.category}`)} · ${listing.neighborhood}`;
     const { household } = listing;
+
+    // A sample home has no real publisher, so its messages go to the site itself.
+    const whatsapp =
+        listing.whatsapp ?? (listing.is_sample ? site.whatsapp : null);
 
     useEffect(() => recordRecent(listing.id), [listing.id]);
 
@@ -144,6 +149,14 @@ export default function ListingPage({
                         </p>
                     </div>
                     <div className="flex gap-2">
+                        {ownListing && (
+                            <Button variant="outline" asChild>
+                                <Link href={`/my/listings/${listing.id}/edit`}>
+                                    <Pencil aria-hidden />
+                                    {t('manage.edit')}
+                                </Link>
+                            </Button>
+                        )}
                         <ShareDialog title={title} listingId={listing.id} />
                         <FavoriteButton id={listing.id} className="border" />
                     </div>
@@ -152,6 +165,42 @@ export default function ListingPage({
                 <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
                     <div className="grid min-w-0 gap-6">
                         <Gallery images={listing.images} alt={title} />
+
+                        {listing.universities.length > 0 && (
+                            <Panel className="grid gap-3 border-2 border-primary">
+                                <h2 className="flex items-center gap-2 text-xl font-bold text-primary">
+                                    <GraduationCap
+                                        className="size-6 shrink-0"
+                                        aria-hidden
+                                    />
+                                    {t('map.universities')}
+                                </h2>
+                                <ul className="grid gap-2">
+                                    {listing.universities.map((u) => (
+                                        <li
+                                            key={u.name}
+                                            className="flex flex-wrap justify-between gap-x-3 rounded-lg bg-secondary px-3 py-2"
+                                        >
+                                            <bdi className="font-semibold">
+                                                {u.name}
+                                            </bdi>
+                                            <span className="text-muted-foreground">
+                                                {u.km === null
+                                                    ? t('map.no_distance')
+                                                    : t('map.km_straight', {
+                                                          km: format.number(
+                                                              u.km,
+                                                          ),
+                                                      })}
+                                            </span>
+                                        </li>
+                                    ))}
+                                </ul>
+                                <p className="text-xs text-muted-foreground">
+                                    {t('map.distance_note')}
+                                </p>
+                            </Panel>
+                        )}
 
                         <Panel className="grid gap-3">
                             <h2 className="text-lg font-semibold">
@@ -262,50 +311,6 @@ export default function ListingPage({
                                             {t('map.directions')}
                                         </a>
                                     </Button>
-                                    {nearby.map(([key, query]) => (
-                                        <Button
-                                            key={key}
-                                            variant="outline"
-                                            asChild
-                                        >
-                                            <a
-                                                href={`https://www.google.com/maps/search/${encodeURIComponent(query)}/@${point},15z`}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                            >
-                                                {t(`map.${key}`)}
-                                            </a>
-                                        </Button>
-                                    ))}
-                                </div>
-                            )}
-                            {listing.universities.length > 0 && (
-                                <div className="grid gap-2 border-t pt-3">
-                                    <h3 className="font-semibold">
-                                        {t('map.universities')}
-                                    </h3>
-                                    <ul className="grid gap-1 text-sm">
-                                        {listing.universities.map((u) => (
-                                            <li
-                                                key={u.name}
-                                                className="flex flex-wrap justify-between gap-x-3"
-                                            >
-                                                <bdi>{u.name}</bdi>
-                                                <span className="text-muted-foreground">
-                                                    {u.km === null
-                                                        ? t('map.no_distance')
-                                                        : t('map.km_straight', {
-                                                              km: format.number(
-                                                                  u.km,
-                                                              ),
-                                                          })}
-                                                </span>
-                                            </li>
-                                        ))}
-                                    </ul>
-                                    <p className="text-xs text-muted-foreground">
-                                        {t('map.distance_note')}
-                                    </p>
                                 </div>
                             )}
                         </Panel>
@@ -343,6 +348,8 @@ export default function ListingPage({
                                 listingId={listing.id}
                                 ownListing={ownListing}
                                 isPublic={isPublic}
+                                number={whatsapp}
+                                title={listing.title}
                             />
                             <p className="flex gap-2 text-xs text-muted-foreground">
                                 <ShieldAlert
